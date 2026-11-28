@@ -29,12 +29,10 @@ void FaseSegunda::executar()
 
     criarProjeteis();
 
-    GC.tratarColisoesInimgsObstacs();
-    GC.tratarColisoesInimgsInimgs();
-    GC.tratarColisoesJogsInimgs();
+    GC.executar();
 
-    // Descarta os ponteiros dos gatos ANTES de apagar os objetos.
     vector<Gato*>::iterator it = gatos.begin();
+
     while (it != gatos.end())
     {
         if (*it == NULL || !(*it)->getAtivo())
@@ -44,11 +42,6 @@ void FaseSegunda::executar()
     }
 
     GC.removerInimigosInativos(lista_ents);
-
-    GC.tratarColisoesJogsObstacs();
-    GC.tratarColisoesJogsJogs();
-    GC.tratarColisoesProjeteisObstacs();
-    GC.tratarColisoesJogsProjeteis();
 
     if (chegouAoQueijo(queijo))
     {

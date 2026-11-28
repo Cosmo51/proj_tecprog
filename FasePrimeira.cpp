@@ -29,12 +29,10 @@ void FasePrimeira::executar()
 
     criarProjeteis();
 
-    GC.tratarColisoesInimgsObstacs();
-    GC.tratarColisoesInimgsInimgs();
-    GC.tratarColisoesJogsInimgs();
+    GC.executar();
 
-    // Descarta os ponteiros das galinhas ANTES de apagar os objetos.
     vector<Galinha*>::iterator it = galinhas.begin();
+
     while (it != galinhas.end())
     {
         if (*it == NULL || !(*it)->getAtivo())
@@ -44,11 +42,6 @@ void FasePrimeira::executar()
     }
 
     GC.removerInimigosInativos(lista_ents);
-
-    GC.tratarColisoesJogsObstacs();
-    GC.tratarColisoesJogsJogs();
-    GC.tratarColisoesProjeteisObstacs();
-    GC.tratarColisoesJogsProjeteis();
 
     if (chegouAoQueijo(queijo))
     {
