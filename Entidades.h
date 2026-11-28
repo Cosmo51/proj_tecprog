@@ -8,9 +8,9 @@ namespace Entidades{
     class Entidade : public Ente
     {
     protected:
+        float x;
+        float y;
         //ostream buffer;
-
-
 
     public:
         Entidade(float x = 0.f, float y = 0.f);

@@ -7,9 +7,9 @@ using namespace Gerenciadores;
 Gerenciador_Grafico* Ente::pGG = NULL;
 int Ente::contador = 0;
 
-Ente::Ente(float x, float y) : x(x), y(y), id(++contador), body(sf::Vector2f(100.f, 100.f))
+Ente::Ente() : id(++contador), body(sf::Vector2f(100.f, 100.f))
 {
-    setPosicao(x, y);
+
 }
 
 Ente::~Ente()
@@ -30,17 +30,13 @@ int Ente::getId() const { return id; }
 
 void Ente::setPosicao(float x, float y)
 {
-    this->x = x;
-    this->y = y;
     if (pGG != NULL)
         pGG->posicionarFigura(body, x, y);
-    else
-        body.setPosition(sf::Vector2f(x, y));
 }
 
 sf::Vector2f Ente::getPosicao() const
 {
-    return sf::Vector2f(x, y);
+    return body.getPosition();
 }
 
 sf::Vector2f Ente::getTamanho() const
@@ -61,22 +57,15 @@ sf::FloatRect Ente::getLimites() const
 
 void Ente::moverFigura(float x, float y)
 {
-    this->x += x;
-    this->y += y;
-    if (pGG != NULL)
-        pGG->posicionarFigura(body, this->x, this->y);
-    else
-        body.setPosition(sf::Vector2f(this->x, this->y));
+    sf::Vector2f pos = getPosicao();
+
+    setPosicao(pos.x + x, pos.y + y);
 }
 
 void Ente::definirFigura(float x, float y, float largura, float altura, sf::Color cor)
 {
-    this->x = x;
-    this->y = y;
     if (pGG != NULL)
         pGG->configurarFigura(body, x, y, largura, altura, cor);
-    else
-        body.setPosition(sf::Vector2f(x, y));
 }
 
 void Ente::definirTamanho(float largura, float altura)

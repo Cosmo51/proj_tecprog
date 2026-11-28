@@ -6,6 +6,8 @@
 1000|kauan
 900|dupla
 900|pedrinho
+900|teste
+800|fefo
 800|pedro
 800|lari
 600|joao

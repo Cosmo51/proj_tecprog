@@ -7,8 +7,6 @@ namespace Gerenciadores { class Gerenciador_Grafico; }
 class Ente
 {
 protected:
-    float x;
-    float y;
     int id;
     static int contador;
     sf::RectangleShape body;
@@ -16,7 +14,7 @@ protected:
     static Gerenciadores::Gerenciador_Grafico* pGG;
 
 public:
-    Ente(float x = 0.f, float y = 0.f);
+    Ente();
     virtual ~Ente();
     virtual void executar() = 0;
     void desenhar();
