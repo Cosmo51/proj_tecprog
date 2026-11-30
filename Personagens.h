@@ -96,6 +96,7 @@ public:
     virtual void danificar(Jogador* p) = 0;
     virtual void salvar() = 0;
     virtual void inverterDirecao() = 0;
+    virtual bool carregar(std::ifstream& arquivo) = 0;
 
     void pararQueda();
     float getVelocidadeY() const;

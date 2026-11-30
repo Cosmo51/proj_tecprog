@@ -4,7 +4,6 @@
 1000|kauan
 1000|Pedro
 1000|Pedro
-900|leo e lari
 900|teste
 900|pedrinho
 900|dupla
@@ -17,6 +16,7 @@
 600|joao
 500|leo
 500|joao
+400|teste
 400|lari
 400|teste3
 400|joao

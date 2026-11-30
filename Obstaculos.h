@@ -34,6 +34,9 @@ namespace Obstaculos
         int altura;
         int tipoTextura;
         void selecionarTextura(int tipo);
+        float velocidadeX;
+        float velocidadeY;
+        float gravidade;
 
     public:
         Plataforma(int tipo = 2);
@@ -44,8 +47,8 @@ namespace Obstaculos
         bool carregar(std::ifstream& arquivo);
         void obstaculizar(Jogador* p);
         void obstaculizar(Inimigo* p);
-
         void configurar(float x, float y, float largura, float altura);
+        void flutuar();
     };
 
     class Ratoeira : public Obstaculo{

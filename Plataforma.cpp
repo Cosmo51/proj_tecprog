@@ -1,6 +1,5 @@
 #include "Obstaculos.h"
 #include <stdlib.h>
-#include <sstream>
 
 using namespace std;
 using namespace Obstaculos;
@@ -8,6 +7,10 @@ using namespace Obstaculos;
 Plataforma::Plataforma(int tipo) : altura(0), tipoTextura(tipo)
 {
     selecionarTextura(tipo);
+
+    velocidadeX = 0.f;
+    velocidadeY = 0.f;
+    gravidade = 0.01f;
 }
 
 void Plataforma::selecionarTextura(int tipo)
@@ -33,6 +36,12 @@ Plataforma::~Plataforma(){
 
 void Plataforma::executar()
 {
+    velocidadeY += gravidade;
+
+    flutuar();
+
+    moverFigura(velocidadeX, velocidadeY);
+
     if (pJogadorColisao != NULL && (tipoTextura == 2 || tipoTextura == 5))
     {
         if (rand() % 100000 == 0)
@@ -171,21 +180,10 @@ void Plataforma::salvar()
 bool Plataforma::carregar(ifstream& arquivo)
 {
     float posX, posY, largura, altura;
+    int tipo;
 
-    if (arquivo >> posX >> posY >> largura >> altura)
+    if (arquivo >> posX >> posY >> largura >> altura >> tipo)
     {
-        int tipo = 2;
-        string restante;
-        getline(arquivo, restante);
-        istringstream leitura(restante);
-        if (!(leitura >> tipo))
-        {
-            tipo = 2;
-            if (largura >= 1000.f && posY >= 740.f)
-                tipo = 1;
-            else if (altura > largura)
-                tipo = 3;
-        }
         selecionarTextura(tipo);
         configurar(posX, posY, largura, altura);
         return true;
@@ -201,5 +199,10 @@ void Plataforma::configurar(float x, float y, float largura, float altura)
 
     this->altura = static_cast<int>(altura);
     body.setTextureRect(sf::IntRect({0, 0}, {static_cast<int>(largura), static_cast<int>(altura)}));
+}
+
+void Plataforma::flutuar()
+{
+    velocidadeY = 0;
 }
 

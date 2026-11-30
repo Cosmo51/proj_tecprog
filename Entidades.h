@@ -46,6 +46,8 @@ namespace Entidades{
     {
     private:
         float velocidadeX;
+        float velocidadeY;
+        float gravidade;
 
     public:
         Ovo(float x = 0.f, float y = 0.f, float direcao = 1.f);
@@ -54,6 +56,7 @@ namespace Entidades{
         void executar();
         void salvar();
         bool carregar(std::ifstream& arquivo);
+        void flutuar();
     };
 
     class Novelo : public Projetil

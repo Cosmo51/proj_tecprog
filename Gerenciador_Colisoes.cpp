@@ -351,7 +351,13 @@ void Gerenciador_Colisoes::incluirProjetil(Projetil* pj)
 
 void Gerenciador_Colisoes::executar()
 {
-
+    tratarColisoesInimgsObstacs();
+    tratarColisoesInimgsInimgs();
+    tratarColisoesJogsInimgs();
+    tratarColisoesJogsObstacs();
+    tratarColisoesJogsJogs();
+    tratarColisoesProjeteisObstacs();
+    tratarColisoesJogsProjeteis();
 }
 
 void Gerenciador_Colisoes::limpar()
@@ -378,4 +384,12 @@ void Gerenciador_Colisoes::tratarColisoesJogsJogs()
             }
         }
     }
+}
+
+bool Gerenciador_Colisoes::verificarColisaoQueijo(Queijo* queijo)
+{
+    return (pJog1 != NULL && pJog1->getVidas() > 0 &&
+            verificarColisao(pJog1, queijo)) ||
+           (pJog2 != NULL && pJog2->getVidas() > 0 &&
+            verificarColisao(pJog2, queijo));
 }

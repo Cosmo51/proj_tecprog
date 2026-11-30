@@ -34,7 +34,7 @@ public:
     virtual bool carregar() = 0;
 
 protected:
-    virtual void criarAranhas() = 0;
+    virtual void criarInimFaceis() = 0;
     virtual void criarPlataformas() = 0;
     virtual void criarInimgos() = 0;
     virtual void criarObstaculo() = 0;
@@ -68,10 +68,10 @@ public:
     bool carregar();
 
 protected:
-    void criarGalinhas();
-    void criarAranhas();
+    void criarInimMedios();
+    void criarInimFaceis();
     void criarPlataformas();
-    void criarLama();
+    void criarObstMedios();
 
     void criarInimgos();
     void criarObstaculo();
@@ -102,9 +102,9 @@ public:
     bool carregar();
 
 protected:
-    void criarGatos();
-    void criarAranhas();
-    void criarRatoeiras();
+    void criarChefoes();
+    void criarInimFaceis();
+    void criarObstDificeis();
     void criarPlataformas();
 
     void criarInimgos();

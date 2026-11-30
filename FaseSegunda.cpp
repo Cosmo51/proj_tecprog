@@ -29,12 +29,10 @@ void FaseSegunda::executar()
 
     criarProjeteis();
 
-    GC.tratarColisoesInimgsObstacs();
-    GC.tratarColisoesInimgsInimgs();
-    GC.tratarColisoesJogsInimgs();
+    GC.executar();
 
-    // Descarta os ponteiros dos gatos ANTES de apagar os objetos.
     vector<Gato*>::iterator it = gatos.begin();
+
     while (it != gatos.end())
     {
         if (*it == NULL || !(*it)->getAtivo())
@@ -44,11 +42,6 @@ void FaseSegunda::executar()
     }
 
     GC.removerInimigosInativos(lista_ents);
-
-    GC.tratarColisoesJogsObstacs();
-    GC.tratarColisoesJogsJogs();
-    GC.tratarColisoesProjeteisObstacs();
-    GC.tratarColisoesJogsProjeteis();
 
     if (chegouAoQueijo(queijo))
     {
@@ -61,7 +54,7 @@ void FaseSegunda::executar()
     lista_ents.desenhar();
 }
 
-void FaseSegunda::criarAranhas()
+void FaseSegunda::criarInimFaceis()
 {
     const float posicoes[][4] = {
         {165.f, 705.f, 0.f, 1000.f},
@@ -116,7 +109,7 @@ void FaseSegunda::criarAranhas()
     }
 }
 
-void FaseSegunda::criarGatos()
+void FaseSegunda::criarChefoes()
 {
     const float posicoes[][4] = {
         {385.f, 680.f, 0.f, 1000.f},
@@ -220,7 +213,7 @@ void FaseSegunda::criarPlataformas()
     }
 }
 
-void FaseSegunda::criarRatoeiras()
+void FaseSegunda::criarObstDificeis()
 {
     const float posicoes[][2] = {
         {175.f, 730.f},  // Obrigatoria
@@ -289,14 +282,14 @@ void FaseSegunda::criarNovelo()
 
 void FaseSegunda::criarInimgos()
 {
-    criarGatos();
-    criarAranhas();
+    criarChefoes();
+    criarInimFaceis();
 }
 
 void FaseSegunda::criarObstaculo()
 {
     criarPlataformas();
-    criarRatoeiras();
+    criarObstDificeis();
 }
 
 void FaseSegunda::setJogador(Jogador* pJ)
@@ -363,59 +356,36 @@ bool FaseSegunda::carregar()
     }
 
     string tipo;
-    bool sucesso = true;
 
-    while (sucesso && arquivo >> tipo)
+    while (arquivo >> tipo)
     {
+        Inimigo* inimigo = NULL;
+
         if (tipo == "Aranha")
-        {
-            Aranha* aranha = new Aranha();
-
-            if (aranha->carregar(arquivo))
-            {
-                lista_ents.incluir(aranha);
-                GC.incluirInimigo(aranha);
-            }
-            else
-            {
-                delete aranha;
-                sucesso = false;
-            }
-        }
+            inimigo = new Aranha();
         else if (tipo == "Gato")
-        {
-            Gato* g = new Gato();
+            inimigo = new Gato();
 
-            if (g->carregar(arquivo))
-            {
-                gatos.push_back(g);
-                lista_ents.incluir(g);
-                GC.incluirInimigo(g);
-            }
-            else
-            {
-                delete g;
-                sucesso = false;
-            }
-        }
-        else
+        if (inimigo == NULL || !inimigo->carregar(arquivo))
         {
-            sucesso = false;
+            delete inimigo;
+            reiniciar();
+            return false;
         }
+
+        if (tipo == "Gato")
+            gatos.push_back(static_cast<Gato*>(inimigo));
+
+        lista_ents.incluir(inimigo);
+        GC.incluirInimigo(inimigo);
     }
 
     arquivo.close();
 
-    if (!sucesso || !carregarProjeteis())
-    {
-        reiniciar();
-        return false;
-    }
-
     queijo = new Queijo();
     lista_ents.incluir(queijo);
 
-    if (!queijo->carregar())
+    if (!carregarProjeteis() || !queijo->carregar())
     {
         reiniciar();
         return false;

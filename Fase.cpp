@@ -204,8 +204,5 @@ Jogador* Fase::escolherAlvo(Inimigo* inimigo)
 
 bool Fase::chegouAoQueijo(Queijo* queijo)
 {
-    return (pJogador != NULL && pJogador->getVidas() > 0 &&
-            GC.verificarColisao(pJogador, queijo)) ||
-           (pJogador2 != NULL && pJogador2->getVidas() > 0 &&
-            GC.verificarColisao(pJogador2, queijo));
+    return GC.verificarColisaoQueijo(queijo);
 }
