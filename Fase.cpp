@@ -78,7 +78,7 @@ bool Fase::carregarObstaculos()
         }
         else if (tipo == "Lama")
         {
-            Obst_Medio* lama = new Obst_Medio();
+            Lama* lama = new Lama();
 
             if (lama->carregar(arquivo))
             {
@@ -93,7 +93,7 @@ bool Fase::carregarObstaculos()
         }
         else if (tipo == "Ratoeira")
         {
-            Obst_Dificil* ratoeira = new Obst_Dificil();
+            Ratoeira* ratoeira = new Ratoeira();
 
             if (ratoeira->carregar(arquivo))
             {
@@ -204,5 +204,8 @@ Jogador* Fase::escolherAlvo(Inimigo* inimigo)
 
 bool Fase::chegouAoQueijo(Queijo* queijo)
 {
-    return GC.verificarColisaoQueijo(queijo);
+    return (pJogador != NULL && pJogador->getVidas() > 0 &&
+            GC.verificarColisao(pJogador, queijo)) ||
+           (pJogador2 != NULL && pJogador2->getVidas() > 0 &&
+            GC.verificarColisao(pJogador2, queijo));
 }

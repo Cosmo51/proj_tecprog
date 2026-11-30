@@ -48,14 +48,14 @@ namespace Obstaculos
         void configurar(float x, float y, float largura, float altura);
     };
 
-    class Obst_Dificil : public Obstaculo{
+    class Ratoeira : public Obstaculo{
 
     private:
     short int danosidade;
 
     public:
-    Obst_Dificil(float x = 190.f, float y = 380.f);
-    ~Obst_Dificil();
+    Ratoeira(float x = 190.f, float y = 380.f);
+    ~Ratoeira();
 
     void salvarDataBuffer();
     void executar();
@@ -66,14 +66,14 @@ namespace Obstaculos
 
     };
 
-    class Obst_Medio : public Obstaculo{
+    class Lama : public Obstaculo{
 
     private:
     float largura;
 
     public:
-    Obst_Medio(float x = 250.f, float y = 382.f);
-    ~Obst_Medio();
+    Lama(float x = 250.f, float y = 382.f);
+    ~Lama();
 
     void executar();
     void obstaculizar(Jogador* p);

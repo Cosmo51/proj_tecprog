@@ -1,0 +1,5365 @@
+ 
+==================== Ente.h ==================== 
+ 
+#pragma once
+#include <string>
+#include <SFML/Graphics.hpp>
+
+namespace Gerenciadores { class Gerenciador_Grafico; }
+
+class Ente
+{
+protected:
+    int id;
+    static int contador;
+    sf::RectangleShape body;
+    sf::Texture textura;
+    static Gerenciadores::Gerenciador_Grafico* pGG;
+
+public:
+    Ente();
+    virtual ~Ente();
+    virtual void executar() = 0;
+    void desenhar();
+    static void setGG(Gerenciadores::Gerenciador_Grafico* pG);
+    const sf::RectangleShape& getBody() const;
+    int getId() const;
+    void setPosicao(float x, float y);
+
+    // Metodos de acesso grafico: implementacao delegada ao Gerenciador_Grafico.
+    sf::Vector2f getPosicao() const;
+    sf::Vector2f getTamanho() const;
+    sf::FloatRect getLimites() const;
+    void moverFigura(float x, float y);
+    void definirFigura(float x, float y, float largura, float altura, sf::Color cor);
+    void definirTamanho(float largura, float altura);
+    void definirCor(sf::Color cor);
+    bool teclaPressionada(sf::Keyboard::Key tecla) const;
+    bool carregarTextura(const std::string& caminho);
+};
+ 
+==================== Entidades.h ==================== 
+ 
+#pragma once
+#include<SFML/Graphics.hpp>
+#include "Ente.h"
+#include<fstream>
+
+namespace Entidades{
+
+    class Entidade : public Ente
+    {
+    protected:
+        float x;
+        float y;
+        //ostream buffer;
+
+    public:
+        Entidade(float x = 0.f, float y = 0.f);
+        virtual ~Entidade();
+
+    protected:
+        void salvarDataBuffer();
+
+    public:
+        virtual void executar() = 0;
+        virtual void salvar() = 0;
+
+    };
+
+    class Projetil : public Entidade
+    {
+    protected:
+        bool ativo;
+        int dano;
+
+    public:
+        Projetil(float x = 0.f, float y = 0.f);
+        ~Projetil();
+        virtual void executar() = 0;
+        virtual void salvar() = 0;
+        bool getAtivo() const;
+        void desativar();
+        int getDano() const;
+        void setDano(int quantidade);
+    };
+
+    class Ovo : public Projetil
+    {
+    private:
+        float velocidadeX;
+
+    public:
+        Ovo(float x = 0.f, float y = 0.f, float direcao = 1.f);
+        ~Ovo();
+
+        void executar();
+        void salvar();
+        bool carregar(std::ifstream& arquivo);
+    };
+
+    class Novelo : public Projetil
+    {
+    private:
+        float velocidadeX;
+        float velocidadeY;
+        float gravidade;
+
+    public:
+        Novelo(float x = 0.f, float y = 0.f, float direcao = 1.f);
+        ~Novelo();
+
+        void executar();
+        void salvar();
+        bool carregar(std::ifstream& arquivo);
+    };
+
+    class Queijo : public Entidade
+    {
+    private:
+        sf::Clock relogioBrilho;
+    public:
+        Queijo(float x = 0.f, float y = 0.f);
+        ~Queijo();
+
+        void executar();
+        void salvar();
+        bool carregar();
+    };
+}
+
+ 
+==================== Fases.h ==================== 
+ 
+
+#pragma once
+#include <SFML/Graphics.hpp>
+#include "Listas.h"
+#include "Gerenciadores.h"
+#include <vector>
+#include <string>
+
+using namespace Listas;
+using namespace Gerenciadores;
+
+namespace Fases
+{
+
+class Fase : public Ente
+{
+protected:
+    ListaEntidades lista_ents;
+    Gerenciador_Colisoes GC;
+    Jogador* pJogador;
+    Jogador* pJogador2;
+    std::string caminhoCenario;
+
+public:
+    Fase();
+    ~Fase();
+
+    virtual void executar();
+    void setJogador(Jogador* pJ);
+    void setJogador2(Jogador* pJ);
+    virtual void pausar(bool pausa) = 0;
+    virtual void reiniciar() = 0;
+    void salvar();
+    virtual bool carregar() = 0;
+
+protected:
+    virtual void criarInimFaceis() = 0;
+    virtual void criarPlataformas() = 0;
+    virtual void criarInimgos() = 0;
+    virtual void criarObstaculo() = 0;
+    void criarCenario();
+    Jogador* escolherAlvo(Inimigo* inimigo);
+    bool chegouAoQueijo(Queijo* queijo);
+    bool carregarObstaculos();
+    bool carregarProjeteis();
+};
+
+class FasePrimeira : public Fase
+{
+private:
+    std::vector<Galinha*> galinhas;
+    Queijo* queijo;
+    bool venceu;
+    const int maxAranhas;
+    const int maxGalinhas;
+    const int maxLamas;
+    const int maxPlataformas;
+
+public:
+    FasePrimeira();
+    ~FasePrimeira();
+
+    void executar();
+    void setJogador(Jogador* pJ);
+    bool getVenceu() const;
+    void pausar(bool pausa);
+    void reiniciar();
+    bool carregar();
+
+protected:
+    void criarInimMedios();
+    void criarInimFaceis();
+    void criarPlataformas();
+    void criarObstMedios();
+
+    void criarInimgos();
+    void criarObstaculo();
+    void criarProjeteis();
+    void criarOvo();
+};
+
+class FaseSegunda : public Fase
+{
+private:
+    std::vector<Gato*> gatos;
+    Queijo* queijo;
+    bool venceu;
+    const int maxGatos;
+    const int maxPlataformas;
+    const int maxAranhas;
+    const int maxRatoeiras;
+
+public:
+    FaseSegunda();
+    ~FaseSegunda();
+
+    void executar();
+    void setJogador(Jogador* pJ);
+    bool getVenceu() const;
+    void pausar(bool pausa);
+    void reiniciar();
+    bool carregar();
+
+protected:
+    void criarChefoes();
+    void criarInimFaceis();
+    void criarObstDificeis();
+    void criarPlataformas();
+
+    void criarInimgos();
+    void criarObstaculo();
+    void criarProjeteis();
+    void criarNovelo();
+};
+
+}
+
+ 
+==================== Gerenciadores.h ==================== 
+ 
+#pragma once
+#include<SFML/Graphics.hpp>
+#include<vector>
+#include<list>
+#include <set>
+#include <queue>
+#include "Obstaculos.h"
+#include "Entidades.h"
+#include "Personagens.h"
+#include "Listas.h"
+
+using namespace Obstaculos;
+using namespace Entidades;
+using namespace Personagens;
+using namespace Listas;
+
+
+namespace Gerenciadores
+{
+
+class Gerenciador_Grafico
+{
+private:
+    sf::RenderWindow janela;
+    std::queue<char32_t> caracteresDigitados;
+
+public:
+    Gerenciador_Grafico();
+    ~Gerenciador_Grafico();
+    void desenharEnte(Ente* pE);
+    bool carregarTextura(sf::RectangleShape& figura, sf::Texture& textura, const std::string& caminho);
+    bool estaAberta() const;
+    void tratarEventos();
+    void limpar();
+    void mostrar();
+    bool teclaPressionada(sf::Keyboard::Key tecla) const;
+    void configurarFigura(sf::RectangleShape& figura, float x, float y, float largura, float altura, sf::Color cor);
+    void posicionarFigura(sf::RectangleShape& figura, float x, float y);
+    void dimensionarFigura(sf::RectangleShape& figura, float largura, float altura);
+    void colorirFigura(sf::RectangleShape& figura, sf::Color cor);
+    void moverFigura(sf::RectangleShape& figura, float x, float y);
+    sf::Vector2f obterPosicao(const sf::RectangleShape& figura) const;
+    sf::Vector2f obterTamanho(const sf::RectangleShape& figura) const;
+    sf::FloatRect obterLimites(const sf::RectangleShape& figura) const;
+    void desenharTexto(const sf::Text& texto);
+    void fechar();
+    bool obterCaractereDigitado(char32_t& caractere);
+};
+
+class Gerenciador_Colisoes
+{
+private:
+    std::vector<Inimigo*> LIs;
+    std::list<Obstaculo*> LOs;
+    std::set<Projetil*> LPs;
+    Jogador* pJog1;
+    Jogador* pJog2;
+
+public:
+    Gerenciador_Colisoes();
+    ~Gerenciador_Colisoes();
+    void setJogador(Jogador* pJ);
+    void setJogador2(Jogador* pJ);
+    const bool verificarColisao(Entidade* pe1, Entidade* pe2) const;
+    void tratarColisoesJogsObstacs();
+    void tratarColisoesJogsInimgs();
+    void removerInimigosInativos(ListaEntidades& lista);
+    void tratarColisoesJogsProjeteis();
+    void removerProjeteisInativos(ListaEntidades& lista);
+    void tratarColisoesProjeteisObstacs();
+    void tratarColisoesInimgsObstacs();
+    void tratarColisoesInimgsInimgs();
+    void incluirInimigo(Inimigo* pi); // novamente ele não colocou tipo.
+    void incluirObstaculo(Obstaculo* po); // novamente ele não colocou tipo.
+    void incluirProjetil(Projetil* pj); // novamente ele não colocou tipo.
+    void executar();
+    void limpar();
+    void tratarColisoesJogsJogs();
+};
+
+}
+ 
+==================== Jogo.h ==================== 
+ 
+#pragma once
+#include <string>
+#include "Gerenciadores.h"
+#include "Personagens.h"
+#include "Fases.h"
+#include "Menu.h"
+#include "Ranking.h"
+
+using namespace Personagens;
+using namespace Fases;
+using namespace Gerenciadores;
+
+class Jogo
+{
+private:
+    Gerenciador_Grafico GG;
+    Jogador pJog1;
+    Jogador pJog2;
+    Ranking ranking;
+    std::string nomeJogador;
+    FasePrimeira fase1;
+    FaseSegunda fase2;
+    Menu menu;
+    bool noMenu;
+    int faseAtual;
+    bool pausado;
+    bool modoTeste;
+    bool modoDupla;
+    int faseInicial;
+
+public:
+    Jogo();
+    ~Jogo();
+    void executar();
+    void iniciarJogo(int fase = 1);
+    void sair();
+    void pausar(bool pausa);
+    void voltarMenu();
+    int getPontuacao() const;
+    void finalizarJogo(bool venceu);
+    void setNomeJogador(const std::string& nome);
+    const std::string& getNomeJogador() const;
+    Ranking& getRanking();
+    void setModoTeste(bool teste);
+    void setModoDupla(bool dupla);
+    void salvarJogo();
+    void carregarJogo();
+    void reiniciarJogo();
+};
+ 
+==================== Listas.h ==================== 
+ 
+#pragma once
+#include <SFML/Graphics.hpp>
+#include "Entidades.h"
+#include <stdlib.h>
+using namespace Entidades;
+
+namespace Listas
+{
+
+template<class TL>
+class Lista
+{
+    template<class TE>
+    class Elemento
+    {
+    private:
+        Elemento<TE>* pProx;
+        TE* pinfo;
+
+    public:
+        Elemento();
+        ~Elemento();
+
+        void incluir(TE* p);
+        void setProx(Elemento<TE>* pE);
+        Elemento<TE>* getProximo() const;
+        TE* getInfo() const;
+    };
+
+private:
+    Elemento<TL>* pPrimeiro;
+    Elemento<TL>* pUltimo;
+
+public:
+    Lista();
+    ~Lista();
+
+    void incluir(TL* p);
+    void limpar();
+
+    void remover(TL* p);
+    void remover(int pos);
+    void percorrer();
+    void desenhar();
+    void salvar();
+};
+
+// Implementacao da classe Elemento
+
+template<class TL>
+template<class TE>
+Lista<TL>::Elemento<TE>::Elemento():
+    pProx(NULL), pinfo(NULL)
+{
+}
+
+template<class TL>
+template<class TE>
+Lista<TL>::Elemento<TE>::~Elemento()
+{
+}
+
+template<class TL>
+template<class TE>
+void Lista<TL>::Elemento<TE>::incluir(TE* p)
+{
+    pinfo = p;
+}
+
+template<class TL>
+template<class TE>
+void Lista<TL>::Elemento<TE>::setProx(Elemento<TE>* pE)
+{
+    pProx = pE;
+}
+
+template<class TL>
+template<class TE>
+typename Lista<TL>::template Elemento<TE>*
+Lista<TL>::Elemento<TE>::getProximo() const
+{
+    return pProx;
+}
+
+template<class TL>
+template<class TE>
+TE* Lista<TL>::Elemento<TE>::getInfo() const
+{
+    return pinfo;
+}
+
+// Implementacao da classe Lista
+
+template<class TL>
+Lista<TL>::Lista():
+pPrimeiro(NULL), pUltimo(NULL)
+{
+}
+
+template<class TL>
+Lista<TL>::~Lista()
+{
+    limpar();
+}
+
+template<class TL>
+void Lista<TL>::incluir(TL* p)
+{
+    if (p == NULL)
+        return;
+
+    Elemento<TL>* novo = new Elemento<TL>;
+
+    novo->incluir(p);
+
+    if (pPrimeiro == NULL)
+    {
+        pPrimeiro = novo;
+    }
+    else
+    {
+        pUltimo->setProx(novo);
+    }
+
+    pUltimo = novo;
+}
+
+template<class TL>
+void Lista<TL>::limpar()
+{
+    Elemento<TL>* atual = pPrimeiro;
+
+    while (atual != NULL)
+    {
+        Elemento<TL>* proximo = atual->getProximo();
+
+        delete atual->getInfo();
+        delete atual;
+        atual = proximo;
+    }
+
+    pPrimeiro = NULL;
+    pUltimo = NULL;
+}
+
+template<class TL>
+void Lista<TL>::remover(TL* p)
+{
+    Elemento<TL>* atual = pPrimeiro;
+    Elemento<TL>* anterior = NULL;
+
+    while (atual != NULL)
+    {
+        if (atual->getInfo() == p)
+        {
+            Elemento<TL>* proximo = atual->getProximo();
+
+            if (anterior == NULL)
+                pPrimeiro = proximo;
+            else
+                anterior->setProx(proximo);
+
+            if (atual == pUltimo)
+                pUltimo = anterior;
+
+            delete atual->getInfo();
+            delete atual;
+            return;
+        }
+
+        anterior = atual;
+        atual = atual->getProximo();
+    }
+}
+
+template<class TL>
+void Lista<TL>::remover(int pos)
+{
+    if (pos < 0)
+        return;
+
+    Elemento<TL>* atual = pPrimeiro;
+    Elemento<TL>* anterior = NULL;
+
+    int indice = 0;
+
+    while (atual != NULL && indice < pos)
+    {
+        anterior = atual;
+        atual = atual->getProximo();
+        indice++;
+    }
+
+    if (atual == NULL)
+        return;
+
+    Elemento<TL>* proximo = atual->getProximo();
+
+    if (anterior == NULL)
+        pPrimeiro = proximo;
+    else
+        anterior->setProx(proximo);
+
+    if (atual == pUltimo)
+        pUltimo = anterior;
+
+    delete atual->getInfo();
+    delete atual;
+}
+
+template<class TL>
+void Lista<TL>::percorrer()
+{
+    Elemento<TL>* atual = pPrimeiro;
+
+    while (atual != NULL)
+    {
+        TL* entidade = atual->getInfo();
+
+        if (entidade != NULL)
+            entidade->executar();
+
+        atual = atual->getProximo();
+    }
+}
+
+template<class TL>
+void Lista<TL>::desenhar()
+{
+    Elemento<TL>* atual = pPrimeiro;
+
+    while (atual != NULL)
+    {
+        TL* entidade = atual->getInfo();
+
+        if (entidade != NULL)
+            entidade->desenhar();
+
+        atual = atual->getProximo();
+    }
+}
+
+template<class TL>
+void Lista<TL>::salvar()
+{
+    Elemento<TL>* atual = pPrimeiro;
+
+    while (atual != NULL)
+    {
+        TL* entidade = atual->getInfo();
+
+        if (entidade != NULL)
+            entidade->salvar();
+
+        atual = atual->getProximo();
+    }
+}
+
+// Classe que gerencia a lista de entidades
+
+class ListaEntidades
+{
+private:
+    Lista<Entidade> LEs;
+
+public:
+    ListaEntidades();
+    ~ListaEntidades();
+
+    void incluir(Entidade* pE);
+    void removerEntidade(Entidade* entidade);
+    void removerEntidade(int pos);
+    void percorrer();
+    void desenhar();
+    void limpar();
+    void salvar();
+};
+
+}
+
+ 
+==================== Menu.h ==================== 
+ 
+#pragma once
+#include<SFML/Graphics.hpp>
+#include <string>
+#include "Ente.h"
+
+class Jogo;
+
+class Menu : public Ente{
+
+private:
+    Jogo* pJogo;
+    sf::Font fonte;
+    int opcaoSelecionada;
+    bool teclaCimaAnterior;
+    bool teclaBaixoAnterior;
+    bool teclaEnterAnterior;
+    int tipoMenu;
+    std::string nomeJogador;
+    bool teclaBackspaceAnterior;
+
+public:
+    Menu();
+    ~Menu();
+    void executar();
+    void setJogo(Jogo* pJ);
+    void setTipoMenu(int tipo);
+    void desenharPlacar(int pontos, int vidas1, int vidas2, bool dupla);
+};
+ 
+==================== Obstaculos.h ==================== 
+ 
+#pragma once
+#include<SFML/Graphics.hpp>
+#include "Entidades.h"
+#include "Personagens.h"
+#include <fstream>
+
+using namespace Entidades;
+using namespace Personagens;
+
+namespace Obstaculos
+{
+    class Obstaculo : public Entidade
+    {
+
+    protected:
+        bool danoso;
+        Jogador* pJogadorColisao;
+
+    public:
+        Obstaculo(float x = 0.f, float y = 0.f);
+        ~Obstaculo();
+
+        void salvarDataBuffer();
+        virtual void executar() = 0;
+        virtual void salvar() = 0;
+        virtual void obstaculizar(Jogador* p) = 0;
+
+
+    };
+
+    class Plataforma : public Obstaculo
+    {
+    private:
+        int altura;
+        int tipoTextura;
+        void selecionarTextura(int tipo);
+
+    public:
+        Plataforma(int tipo = 2);
+        ~Plataforma();
+
+        void executar();
+        void salvar();
+        bool carregar(std::ifstream& arquivo);
+        void obstaculizar(Jogador* p);
+        void obstaculizar(Inimigo* p);
+
+        void configurar(float x, float y, float largura, float altura);
+    };
+
+    class Obst_Dificil : public Obstaculo{
+
+    private:
+    short int danosidade;
+
+    public:
+    Obst_Dificil(float x = 190.f, float y = 380.f);
+    ~Obst_Dificil();
+
+    void salvarDataBuffer();
+    void executar();
+    void obstaculizar(Jogador* p);
+
+    void salvar();
+    bool carregar(std::ifstream& arquivo);
+
+    };
+
+    class Obst_Medio : public Obstaculo{
+
+    private:
+    float largura;
+
+    public:
+    Obst_Medio(float x = 250.f, float y = 382.f);
+    ~Obst_Medio();
+
+    void executar();
+    void obstaculizar(Jogador* p);
+
+    void salvar();
+    bool carregar(std::ifstream& arquivo);
+
+    };
+}
+ 
+==================== Personagens.h ==================== 
+ 
+#pragma once
+#include<SFML/Graphics.hpp>
+#include "Entidades.h"
+#include <fstream>
+using namespace Entidades;
+
+
+namespace Personagens
+{
+
+class Personagem : public Entidade
+{
+
+protected:
+    int num_vidas;
+
+public:
+    Personagem(float x = 0.f, float y = 0.f);
+    virtual ~Personagem();
+
+    void salvarDataBuffer();
+    virtual void executar() = 0;
+    virtual void salvar() = 0;
+    virtual void mover() = 0;
+
+};
+
+class Inimigo;
+
+class Jogador : public Personagem
+{
+
+private:
+    int numeroJogador;
+    float velX;
+    float velY;
+    bool noChao;
+    void inicializa();
+    sf::Vector2f posicaoAnterior;
+    float impulsoX;
+    bool invulneravel;
+    sf::Clock relogioDano;
+
+protected:
+    int pontos;
+
+public:
+    Jogador(float x = 20.f, float y = 695.f, int numero = 1);
+    ~Jogador();
+
+    void colidir(Inimigo* pIn);
+    void executar();
+    void salvar();
+    void mover();
+    void pararQueda();
+    float getVelY() const;
+    void pular();
+    void saiuDoChao();
+    sf::Vector2f getPosicaoAnterior() const;
+    void pararSubida();
+    void diminuirVelocidade();
+    void restaurarVelocidade();
+    void perderVida();
+    int getVidas() const;
+    void receberDanoContato(float direcao, int dano = 1);
+    void impulsionar();
+    void adicionarPontos(int valor);
+    int getPontos() const;
+    void prepararNovaFase();
+    void pausar(bool pausa);
+    void reiniciar();
+    bool carregar();
+    void operator--();
+    void operator+=(int pontosGanhos);
+    void colidir(Jogador* p);
+};
+
+class Inimigo : public Personagem
+{
+protected:
+    int nivel_maldade;
+    short int forca;
+    float velocidadeY;
+    sf::Vector2f posicaoAnterior;
+    bool ativo;
+    float limiteEsquerdo;
+    float limiteDireito;
+
+public:
+    Inimigo(float x = 0.f, float y = 0.f);
+    virtual ~Inimigo();
+
+    void salvarDataBuffer();
+
+    virtual void executar() = 0;
+    virtual void danificar(Jogador* p) = 0;
+    virtual void salvar() = 0;
+    virtual void inverterDirecao() = 0;
+
+    void pararQueda();
+    float getVelocidadeY() const;
+    sf::Vector2f getPosicaoAnterior() const;
+    bool getAtivo() const;
+    void desativar();
+    void configurarPatrulha(float esquerda, float direita);
+    int getForca() const;
+};
+
+class Aranha : public Inimigo
+{
+private:
+    float raio;
+    float velocidadeX;
+
+public:
+    Aranha(float x = 355.f, float y = 290.f);
+    ~Aranha();
+
+    void danificar(Jogador* p);
+    void executar();
+    void salvar();
+    bool carregar(std::ifstream& arquivo);
+    void mover();
+    void inverterDirecao();
+};
+
+class Galinha : public Inimigo
+{
+
+private:
+    int tamanho;
+    float velocidadeX;
+    Jogador* pJogador;
+    sf::Clock relogioDisparo;
+
+public:
+    Galinha(float x = 300.f, float y = 290.f);
+    ~Galinha();
+    void danificar(Jogador* p);
+    void executar();
+    void salvar();
+    bool carregar(std::ifstream& arquivo);
+    void mover();
+    void setJogador(Jogador* p);
+    bool verificarAtaque();
+    void inverterDirecao();
+    void pausar(bool pausa);
+};
+
+class Gato : public Inimigo
+{
+private:
+    float velocidadeX;
+    Jogador* pJogador;
+    sf::Clock relogioDisparo;
+
+public:
+    Gato(float x = 0.f, float y = 0.f);
+    ~Gato();
+
+    void executar();
+    void mover();
+    void danificar(Jogador* p);
+    void inverterDirecao();
+    void salvar();
+    bool carregar(std::ifstream& arquivo);
+    void setJogador(Jogador* p);
+    bool verificarAtaque();
+    void pausar(bool pausa);
+};
+}
+ 
+==================== Ranking.h ==================== 
+ 
+#pragma once
+#include <map>
+#include <string>
+#include <utility>
+
+class Ranking
+{
+private:
+    std::multimap<int, std::string> pontuacoes;
+
+public:
+    Ranking();
+    ~Ranking();
+
+    void adicionarPontuacao(int pontos, const std::string& nome);
+
+    void salvar() const;
+    void carregar();
+
+    const std::multimap<int, std::string>& getPontuacoes() const;
+};
+ 
+==================== Aranha.cpp ==================== 
+ 
+#include "Personagens.h"
+#include <fstream>
+
+#include <stdlib.h>
+
+using namespace std;
+using namespace Personagens;
+
+Aranha::Aranha(float x, float y) : Inimigo(x, y){
+
+    definirTamanho(35.f, 35.f);
+    carregarTextura("assets/aranha.png");
+    nivel_maldade = 2;
+    velocidadeX = -0.1f * nivel_maldade;
+    velocidadeY = 0.f;
+
+}
+
+Aranha::~Aranha(){
+
+}
+
+void Aranha::danificar(Jogador* p)
+{
+    if (p != NULL)
+    {
+        float centroJogador = p->getPosicao().x
+                            + p->getTamanho().x / 2.f;
+
+        float centroInimigo = getPosicao().x
+                           + getTamanho().x / 2.f;
+
+        float direcao = -1.f;
+
+        if (centroJogador >= centroInimigo)
+        {
+            direcao = 1.f;
+        }
+
+        p->receberDanoContato(direcao, forca);
+    }
+}
+
+void Aranha::executar(){
+
+    mover();
+
+}
+
+void Aranha::salvar()
+{
+    ofstream arquivo("inimigos.txt", ios::app);
+
+    if (arquivo.is_open())
+    {
+        arquivo << "Aranha" << " "
+                << getPosicao().x << " "
+                << getPosicao().y << " "
+                << velocidadeX << " "
+                << velocidadeY << " "
+                << limiteEsquerdo << " "
+                << limiteDireito << endl;
+
+        arquivo.close();
+    }
+}
+
+bool Aranha::carregar(ifstream& arquivo)
+{
+    float posX, posY;
+    float velX, velY;
+    float esquerda, direita;
+
+    if (arquivo >> posX >> posY
+                >> velX >> velY
+                >> esquerda >> direita)
+    {
+        setPosicao(posX, posY);
+
+        posicaoAnterior = getPosicao();
+
+        velocidadeX = velX;
+        velocidadeY = velY;
+
+        configurarPatrulha(esquerda, direita);
+
+        return true;
+    }
+
+    return false;
+}
+
+void Aranha::mover()
+{
+    posicaoAnterior = getPosicao();
+
+    float gravidade = 0.01f;
+
+    velocidadeY += gravidade;
+    moverFigura(0.f, velocidadeY);
+    moverFigura(velocidadeX, 0.f);
+
+    // Mantem todo o corpo sobre a plataforma de patrulha.
+    if (getPosicao().x < limiteEsquerdo)
+    {
+        setPosicao(limiteEsquerdo, getPosicao().y);
+        if (velocidadeX < 0.f)
+            inverterDirecao();
+    }
+
+    if (getPosicao().x + getTamanho().x > limiteDireito)
+    {
+        setPosicao(limiteDireito - getTamanho().x, getPosicao().y);
+        if (velocidadeX > 0.f)
+            inverterDirecao();
+    }
+}
+
+void Aranha::inverterDirecao()
+{
+    velocidadeX = -velocidadeX;
+}
+
+
+ 
+==================== Elemento.cpp ==================== 
+ 
+#include "Listas.h"
+
+
+ 
+==================== Ente.cpp ==================== 
+ 
+#include "Ente.h"
+#include "Gerenciadores.h"
+
+#include <stdlib.h>
+using namespace Gerenciadores;
+
+Gerenciador_Grafico* Ente::pGG = NULL;
+int Ente::contador = 0;
+
+Ente::Ente() : id(++contador), body(sf::Vector2f(100.f, 100.f))
+{
+
+}
+
+Ente::~Ente()
+{
+
+}
+
+void Ente::setGG(Gerenciador_Grafico* pG) { pGG = pG; }
+
+void Ente::desenhar()
+{
+    if (pGG != NULL)
+        pGG->desenharEnte(this);
+}
+
+const sf::RectangleShape& Ente::getBody() const { return body; }
+int Ente::getId() const { return id; }
+
+void Ente::setPosicao(float x, float y)
+{
+    if (pGG != NULL)
+        pGG->posicionarFigura(body, x, y);
+}
+
+sf::Vector2f Ente::getPosicao() const
+{
+    return body.getPosition();
+}
+
+sf::Vector2f Ente::getTamanho() const
+{
+    if (pGG != NULL)
+        return pGG->obterTamanho(body);
+
+    return body.getSize();
+}
+
+sf::FloatRect Ente::getLimites() const
+{
+    if (pGG != NULL)
+        return pGG->obterLimites(body);
+
+    return body.getGlobalBounds();
+}
+
+void Ente::moverFigura(float x, float y)
+{
+    sf::Vector2f pos = getPosicao();
+
+    setPosicao(pos.x + x, pos.y + y);
+}
+
+void Ente::definirFigura(float x, float y, float largura, float altura, sf::Color cor)
+{
+    if (pGG != NULL)
+        pGG->configurarFigura(body, x, y, largura, altura, cor);
+}
+
+void Ente::definirTamanho(float largura, float altura)
+{
+    if (pGG != NULL)
+        pGG->dimensionarFigura(body, largura, altura);
+}
+
+void Ente::definirCor(sf::Color cor)
+{
+    if (pGG != NULL)
+        pGG->colorirFigura(body, cor);
+}
+
+bool Ente::teclaPressionada(sf::Keyboard::Key tecla) const
+{
+    if (pGG != NULL)
+        return pGG->teclaPressionada(tecla);
+
+    return false;
+}
+
+bool Ente::carregarTextura(const std::string& caminho)
+{
+    if (pGG != NULL)
+        return pGG->carregarTextura(body, textura, caminho);
+    return false;
+}
+ 
+==================== Entidade.cpp ==================== 
+ 
+#include "Entidades.h"
+using namespace Entidades;
+
+Entidade::Entidade(float x, float y) :
+Ente(), x(x), y(y)
+{
+    setPosicao(x, y);
+}
+
+Entidade::~Entidade()
+{
+
+}
+
+void Entidade::salvarDataBuffer()
+{
+
+}
+
+
+
+
+ 
+==================== Fase.cpp ==================== 
+ 
+#include "Fases.h"
+#include <fstream>
+#include <stdlib.h>
+
+using namespace std;
+using namespace Fases;
+
+Fase::Fase() : pJogador(NULL), pJogador2(NULL)
+{
+}
+
+
+Fase::~Fase(){
+
+}
+
+void Fase::executar(){
+
+}
+
+void Fase::criarCenario()
+{
+    definirFigura(0.f, 0.f, 1000.f, 750.f, sf::Color::White);
+
+    carregarTextura(caminhoCenario);
+}
+
+void Fase::setJogador(Jogador* pJ)
+{
+    pJogador = pJ;
+    GC.setJogador(pJ);
+}
+
+void Fase::salvar()
+{
+    ofstream arquivoInimigos("inimigos.txt");
+    ofstream arquivoObstaculos("obstaculos.txt");
+    ofstream arquivoProjeteis("projeteis.txt");
+
+    if (arquivoInimigos.is_open() &&
+        arquivoObstaculos.is_open() &&
+        arquivoProjeteis.is_open())
+    {
+        arquivoInimigos.close();
+        arquivoObstaculos.close();
+        arquivoProjeteis.close();
+
+        lista_ents.salvar();
+    }
+}
+
+bool Fase::carregarObstaculos()
+{
+    ifstream arquivo("obstaculos.txt");
+
+    if (!arquivo.is_open())
+        return false;
+
+    string tipo;
+    bool sucesso = true;
+
+    while (sucesso && arquivo >> tipo)
+    {
+        if (tipo == "Plataforma")
+        {
+            Plataforma* plataforma = new Plataforma();
+
+            if (plataforma->carregar(arquivo))
+            {
+                lista_ents.incluir(plataforma);
+                GC.incluirObstaculo(plataforma);
+            }
+            else
+            {
+                delete plataforma;
+                sucesso = false;
+            }
+        }
+        else if (tipo == "Lama")
+        {
+            Obst_Medio* lama = new Obst_Medio();
+
+            if (lama->carregar(arquivo))
+            {
+                lista_ents.incluir(lama);
+                GC.incluirObstaculo(lama);
+            }
+            else
+            {
+                delete lama;
+                sucesso = false;
+            }
+        }
+        else if (tipo == "Ratoeira")
+        {
+            Obst_Dificil* ratoeira = new Obst_Dificil();
+
+            if (ratoeira->carregar(arquivo))
+            {
+                lista_ents.incluir(ratoeira);
+                GC.incluirObstaculo(ratoeira);
+            }
+            else
+            {
+                delete ratoeira;
+                sucesso = false;
+            }
+        }
+        else
+        {
+            sucesso = false;
+        }
+    }
+
+    arquivo.close();
+
+    return sucesso;
+}
+
+bool Fase::carregarProjeteis()
+{
+    ifstream arquivo("projeteis.txt");
+
+    if (!arquivo.is_open())
+        return false;
+
+    string tipo;
+    bool sucesso = true;
+
+    while (sucesso && arquivo >> tipo)
+    {
+        if (tipo == "Ovo")
+        {
+            Ovo* ovo = new Ovo();
+
+            if (ovo->carregar(arquivo))
+            {
+                lista_ents.incluir(ovo);
+                GC.incluirProjetil(ovo);
+            }
+            else
+            {
+                delete ovo;
+                sucesso = false;
+            }
+        }
+        else if (tipo == "Novelo")
+        {
+            Novelo* novelo = new Novelo();
+
+            if (novelo->carregar(arquivo))
+            {
+                lista_ents.incluir(novelo);
+                GC.incluirProjetil(novelo);
+            }
+            else
+            {
+                delete novelo;
+                sucesso = false;
+            }
+        }
+        else
+        {
+            sucesso = false;
+        }
+    }
+
+    arquivo.close();
+
+    return sucesso;
+}
+
+
+
+
+void Fase::setJogador2(Jogador* pJ)
+{
+    pJogador2 = pJ;
+    GC.setJogador2(pJ);
+}
+
+Jogador* Fase::escolherAlvo(Inimigo* inimigo)
+{
+    Jogador* alvo = NULL;
+    float menorDistancia = 0.f;
+    Jogador* jogadores[2] = {pJogador, pJogador2};
+
+    for (int i = 0; i < 2; i++)
+    {
+        if (jogadores[i] != NULL && jogadores[i]->getVidas() > 0)
+        {
+            float distancia = jogadores[i]->getPosicao().x - inimigo->getPosicao().x;
+            if (distancia < 0.f)
+                distancia = -distancia;
+            if (alvo == NULL || distancia < menorDistancia)
+            {
+                alvo = jogadores[i];
+                menorDistancia = distancia;
+            }
+        }
+    }
+    return alvo;
+}
+
+bool Fase::chegouAoQueijo(Queijo* queijo)
+{
+    return (pJogador != NULL && pJogador->getVidas() > 0 &&
+            GC.verificarColisao(pJogador, queijo)) ||
+           (pJogador2 != NULL && pJogador2->getVidas() > 0 &&
+            GC.verificarColisao(pJogador2, queijo));
+}
+ 
+==================== FasePrimeira.cpp ==================== 
+ 
+#include "Fases.h"
+#include <stdlib.h>
+#include<fstream>
+
+using namespace std;
+
+using namespace Fases;
+
+FasePrimeira::FasePrimeira() : venceu(false), maxAranhas(5), maxGalinhas(5), maxLamas(5), maxPlataformas(10)
+{
+    caminhoCenario = "assets/fundo_fase1.png";
+    criarCenario();
+
+    // Cria os apoios antes de posicionar os inimigos sobre eles.
+    criarObstaculo();
+    criarInimgos();
+
+    queijo = new Queijo(925.f, 580.f);
+    lista_ents.incluir(queijo);
+}
+
+FasePrimeira::~FasePrimeira()
+{
+}
+
+void FasePrimeira::executar()
+{
+    lista_ents.percorrer();
+
+    criarProjeteis();
+
+    GC.tratarColisoesInimgsObstacs();
+    GC.tratarColisoesInimgsInimgs();
+    GC.tratarColisoesJogsInimgs();
+
+    // Descarta os ponteiros das galinhas ANTES de apagar os objetos.
+    vector<Galinha*>::iterator it = galinhas.begin();
+    while (it != galinhas.end())
+    {
+        if (*it == NULL || !(*it)->getAtivo())
+            it = galinhas.erase(it);
+        else
+            it++;
+    }
+
+    GC.removerInimigosInativos(lista_ents);
+
+    GC.tratarColisoesJogsObstacs();
+    GC.tratarColisoesJogsJogs();
+    GC.tratarColisoesProjeteisObstacs();
+    GC.tratarColisoesJogsProjeteis();
+
+    if (chegouAoQueijo(queijo))
+    {
+        venceu = true;
+    }
+
+    GC.removerProjeteisInativos(lista_ents);
+
+    desenhar();
+    lista_ents.desenhar();
+}
+
+void FasePrimeira::criarInimFaceis()
+{
+    const float posicoes[][4] = {
+        {435.f, 445.f, 380.f, 530.f},
+        {320.f, 705.f, 0.f, 1000.f},
+        {650.f, 705.f, 0.f, 1000.f},
+        {240.f, 575.f, 190.f, 330.f},
+        {780.f, 705.f, 0.f, 1000.f}
+    };
+
+    int quantidadeAranhas = 0;
+
+    for (int i = 0; i < 5; i++)
+    {
+        if (quantidadeAranhas < maxAranhas &&
+            (i < 3 || rand() % 100 < 50))
+        {
+            Aranha* aranha = new Aranha(posicoes[i][0], posicoes[i][1]);
+            aranha->configurarPatrulha(
+                posicoes[i][2],
+                posicoes[i][3]
+            );
+
+            lista_ents.incluir(aranha);
+            GC.incluirInimigo(aranha);
+
+            quantidadeAranhas++;
+        }
+    }
+
+    // Plataforma central superior: aranha OU galinha opcional
+    if (rand() % 100 < 50)
+    {
+        if (rand() % 2 == 0)
+        {
+            if (quantidadeAranhas < maxAranhas)
+            {
+                Aranha* aranha = new Aranha(610.f, 315.f);
+                aranha->configurarPatrulha(555.f, 695.f);
+
+                lista_ents.incluir(aranha);
+                GC.incluirInimigo(aranha);
+
+                quantidadeAranhas++;
+            }
+        }
+        else if (static_cast<int>(galinhas.size()) < maxGalinhas)
+        {
+            Galinha* g = new Galinha(610.f, 301.f);
+            g->configurarPatrulha(555.f, 695.f);
+
+            if (pJogador != NULL)
+                g->setJogador(pJogador);
+
+            galinhas.push_back(g);
+            lista_ents.incluir(g);
+            GC.incluirInimigo(g);
+        }
+    }
+}
+
+void FasePrimeira::criarInimMedios()
+{
+    const float posicoes[][4] = {
+        {175.f, 411.f, 60.f, 230.f},
+        {745.f, 421.f, 720.f, 815.f},
+        {525.f, 691.f, 0.f, 1000.f},
+        {95.f, 411.f, 60.f, 230.f},
+        {850.f, 691.f, 0.f, 1000.f}
+    };
+
+    for (int i = 0; i < 5; i++)
+    {
+        if (i < 3 || (static_cast<int>(galinhas.size()) < maxGalinhas &&
+                      rand() % 100 < 50))
+        {
+            Galinha* g = new Galinha(posicoes[i][0], posicoes[i][1]);
+            g->configurarPatrulha(posicoes[i][2], posicoes[i][3]);
+
+            galinhas.push_back(g);
+            lista_ents.incluir(g);
+            GC.incluirInimigo(g);
+        }
+    }
+}
+
+void FasePrimeira::criarObstMedios()
+{
+    const float posicoes[][2] = {
+        {90.f, 732.f},
+        {410.f, 472.f},
+        {885.f, 732.f},
+        {555.f, 732.f},
+        {85.f, 452.f},
+        {760.f, 732.f}
+    };
+
+    int quantidadeLamas = 0;
+
+    for (int i = 0; i < 6; i++)
+    {
+        if (quantidadeLamas < maxLamas &&
+            (i < 3 || rand() % 100 < 50))
+        {
+            Obst_Medio* lama = new Obst_Medio(posicoes[i][0], posicoes[i][1]);
+
+            lista_ents.incluir(lama);
+            GC.incluirObstaculo(lama);
+
+            quantidadeLamas++;
+        }
+    }
+}
+
+void FasePrimeira::criarPlataformas()
+{
+    // Chao obrigatorio
+    Plataforma* chao = new Plataforma(1);
+
+    chao->configurar(0.f, 740.f, 1000.f, 10.f);
+
+    lista_ents.incluir(chao);
+    GC.incluirObstaculo(chao);
+
+    const float posicoes[][4] = {
+        {190.f, 610.f, 140.f, 10.f},
+        {60.f, 460.f, 170.f, 10.f},
+        {380.f, 480.f, 150.f, 10.f},
+        {555.f, 350.f, 140.f, 10.f},
+        {720.f, 470.f, 140.f, 10.f},
+        {870.f, 610.f, 120.f, 10.f}
+    };
+
+    for (int i = 0; i < 6; i++)
+    {
+        Plataforma* p = new Plataforma(2);
+
+        p->configurar(posicoes[i][0], posicoes[i][1],
+                     posicoes[i][2], posicoes[i][3]);
+
+        lista_ents.incluir(p);
+        GC.incluirObstaculo(p);
+    }
+
+    // Parede vertical obrigatoria no chao
+    Plataforma* parede = new Plataforma(3);
+
+    parede->configurar(465.f, 610.f, 10.f, 130.f);
+
+    lista_ents.incluir(parede);
+    GC.incluirObstaculo(parede);
+
+    int quantidadePlataformas = 8;
+
+    // Paredes opcionais
+    const float opcionais[][4] = {
+        {740.f, 610.f, 10.f, 130.f},
+        {850.f, 245.f, 10.f, 225.f},
+        {680.f, 610.f, 10.f, 130.f}
+    };
+
+    for (int i = 0; i < 3; i++)
+    {
+        if (quantidadePlataformas < maxPlataformas &&
+            rand() % 100 < 50)
+        {
+            Plataforma* p = new Plataforma(3);
+
+            p->configurar(opcionais[i][0], opcionais[i][1],
+                         opcionais[i][2], opcionais[i][3]);
+
+            lista_ents.incluir(p);
+            GC.incluirObstaculo(p);
+
+            quantidadePlataformas++;
+        }
+    }
+}
+
+void FasePrimeira::criarInimgos()
+{
+    criarInimMedios();
+    criarInimFaceis();
+}
+
+void FasePrimeira::criarObstaculo()
+{
+    criarPlataformas();
+    criarObstMedios();
+}
+
+void FasePrimeira::setJogador(Jogador* pJ)
+{
+    Fase::setJogador(pJ);
+
+    for (vector<Galinha*>::iterator it = galinhas.begin();
+         it != galinhas.end(); it++)
+    {
+        if (*it != NULL)
+            (*it)->setJogador(pJ);
+    }
+}
+
+void FasePrimeira::criarProjeteis()
+{
+    criarOvo();
+}
+
+void FasePrimeira::criarOvo()
+{
+    if (pJogador != NULL)
+    {
+        for (vector<Galinha*>::iterator it = galinhas.begin();
+             it != galinhas.end(); it++)
+        {
+            Galinha* g = *it;
+            if (g == NULL || !g->getAtivo())
+                continue;
+
+            Jogador* alvo = escolherAlvo(g);
+            g->setJogador(alvo);
+
+            if (alvo == NULL || !g->verificarAtaque())
+                continue;
+
+            float xGalinha = g->getPosicao().x;
+            float yGalinha = g->getPosicao().y;
+            float xJogador = alvo->getPosicao().x;
+
+            float direcao = 1.f;
+            if (xJogador < xGalinha)
+                direcao = -1.f;
+
+            Ovo* ovo = new Ovo(xGalinha + g->getTamanho().x / 2.f, yGalinha + g->getTamanho().y / 2.f - 10.f, direcao);
+            lista_ents.incluir(ovo);
+            GC.incluirProjetil(ovo);
+        }
+    }
+}
+
+bool FasePrimeira::getVenceu() const
+{
+    return venceu;
+}
+
+void FasePrimeira::pausar(bool pausa)
+{
+    for (vector<Galinha*>::iterator it = galinhas.begin();
+         it != galinhas.end(); it++)
+    {
+        if (*it != NULL)
+            (*it)->pausar(pausa);
+    }
+}
+
+void FasePrimeira::reiniciar()
+{
+    galinhas.clear();
+    GC.limpar();
+    lista_ents.limpar();
+
+    venceu = false;
+
+    criarObstaculo();
+    criarInimgos();
+
+    queijo = new Queijo(925.f, 580.f);
+    lista_ents.incluir(queijo);
+
+    setJogador(pJogador);
+}
+
+bool FasePrimeira::carregar()
+{
+    ifstream arquivo("inimigos.txt");
+
+    if (!arquivo.is_open())
+        return false;
+
+    galinhas.clear();
+    GC.limpar();
+    lista_ents.limpar();
+
+    venceu = false;
+
+    if (!carregarObstaculos())
+    {
+        reiniciar();
+        return false;
+    }
+
+    string tipo;
+    bool sucesso = true;
+
+    while (sucesso && arquivo >> tipo)
+    {
+        if (tipo == "Aranha")
+        {
+            Aranha* aranha = new Aranha();
+
+            if (aranha->carregar(arquivo))
+            {
+                lista_ents.incluir(aranha);
+                GC.incluirInimigo(aranha);
+            }
+            else
+            {
+                delete aranha;
+                sucesso = false;
+            }
+        }
+        else if (tipo == "Galinha")
+        {
+            Galinha* g = new Galinha();
+
+            if (g->carregar(arquivo))
+            {
+                galinhas.push_back(g);
+                lista_ents.incluir(g);
+                GC.incluirInimigo(g);
+            }
+            else
+            {
+                delete g;
+                sucesso = false;
+            }
+        }
+        else
+        {
+            sucesso = false;
+        }
+    }
+
+    arquivo.close();
+
+    if (!sucesso || !carregarProjeteis())
+    {
+        reiniciar();
+        return false;
+    }
+
+    queijo = new Queijo();
+    lista_ents.incluir(queijo);
+
+    if (!queijo->carregar())
+    {
+        reiniciar();
+        return false;
+    }
+
+    setJogador(pJogador);
+
+    return true;
+}
+ 
+==================== FaseSegunda.cpp ==================== 
+ 
+#include "Fases.h"
+#include <fstream>
+#include <stdlib.h>
+
+using namespace std;
+
+using namespace Fases;
+
+FaseSegunda::FaseSegunda() : venceu(false), maxGatos(6), maxPlataformas(16), maxAranhas(5), maxRatoeiras(5)
+{
+
+   caminhoCenario = "assets/fundo_fase2.png";
+    criarCenario();
+
+    criarObstaculo();
+    criarInimgos();
+
+    queijo = new Queijo(915.f, 70.f);
+    lista_ents.incluir(queijo);
+}
+
+FaseSegunda::~FaseSegunda(){
+
+}
+
+void FaseSegunda::executar()
+{
+    lista_ents.percorrer();
+
+    criarProjeteis();
+
+    GC.tratarColisoesInimgsObstacs();
+    GC.tratarColisoesInimgsInimgs();
+    GC.tratarColisoesJogsInimgs();
+
+    // Descarta os ponteiros dos gatos ANTES de apagar os objetos.
+    vector<Gato*>::iterator it = gatos.begin();
+    while (it != gatos.end())
+    {
+        if (*it == NULL || !(*it)->getAtivo())
+            it = gatos.erase(it);
+        else
+            it++;
+    }
+
+    GC.removerInimigosInativos(lista_ents);
+
+    GC.tratarColisoesJogsObstacs();
+    GC.tratarColisoesJogsJogs();
+    GC.tratarColisoesProjeteisObstacs();
+    GC.tratarColisoesJogsProjeteis();
+
+    if (chegouAoQueijo(queijo))
+    {
+        venceu = true;
+    }
+
+    GC.removerProjeteisInativos(lista_ents);
+
+    desenhar();
+    lista_ents.desenhar();
+}
+
+void FaseSegunda::criarInimFaceis()
+{
+    const float posicoes[][4] = {
+        {165.f, 705.f, 0.f, 1000.f},
+        {305.f, 590.f, 235.f, 375.f},
+        {575.f, 30.f, 550.f, 690.f},
+        {585.f, 260.f, 485.f, 625.f},
+        {535.f, 515.f, 445.f, 585.f}
+    };
+
+    int quantidadeAranhas = 0;
+
+    for (int i = 0; i < 5; i++)
+    {
+        if (quantidadeAranhas < maxAranhas &&
+            (i < 3 || rand() % 100 < 50))
+        {
+            Aranha* aranha = new Aranha(posicoes[i][0], posicoes[i][1]);
+            aranha->configurarPatrulha(
+                posicoes[i][2],
+                posicoes[i][3]
+            );
+
+            lista_ents.incluir(aranha);
+            GC.incluirInimigo(aranha);
+
+            quantidadeAranhas++;
+        }
+    }
+
+    // Inimigo XOR na plataforma direita
+    if (rand() % 2 == 0)
+    {
+        if (quantidadeAranhas < maxAranhas)
+        {
+            Aranha* aranha = new Aranha(855.f, 470.f);
+            aranha->configurarPatrulha(805.f, 945.f);
+
+            lista_ents.incluir(aranha);
+            GC.incluirInimigo(aranha);
+
+            quantidadeAranhas++;
+        }
+    }
+    else if (static_cast<int>(gatos.size()) < maxGatos)
+    {
+        Gato* gato = new Gato(845.f, 445.f);
+        gato->configurarPatrulha(805.f, 945.f);
+
+        gatos.push_back(gato);
+        lista_ents.incluir(gato);
+        GC.incluirInimigo(gato);
+    }
+}
+
+void FaseSegunda::criarChefoes()
+{
+    const float posicoes[][4] = {
+        {385.f, 680.f, 0.f, 1000.f},
+        {175.f, 315.f, 140.f, 280.f},
+        {750.f, 145.f, 700.f, 840.f},
+        {390.f, 160.f, 321.f, 470.f}
+    };
+
+    for (int i = 0; i < 4; i++)
+    {
+        Gato* gato = new Gato(posicoes[i][0], posicoes[i][1]);
+        gato->configurarPatrulha(posicoes[i][2], posicoes[i][3]);
+
+        gatos.push_back(gato);
+        lista_ents.incluir(gato);
+        GC.incluirInimigo(gato);
+    }
+
+    // Gatos opcionais
+    const float opcionais[][4] = {
+        {815.f, 680.f, 0.f, 1000.f},
+        {250.f, 680.f, 0.f, 1000.f}
+    };
+
+    for (int i = 0; i < 2; i++)
+    {
+        if (static_cast<int>(gatos.size()) < maxGatos &&
+            rand() % 100 < 50)
+        {
+            Gato* gato = new Gato(opcionais[i][0], opcionais[i][1]);
+            gato->configurarPatrulha(opcionais[i][2], opcionais[i][3]);
+
+            gatos.push_back(gato);
+            lista_ents.incluir(gato);
+            GC.incluirInimigo(gato);
+        }
+    }
+}
+
+void FaseSegunda::criarPlataformas()
+{
+    // Chao obrigatorio
+    Plataforma* chao = new Plataforma(4);
+
+    chao->configurar(0.f, 740.f, 1000.f, 10.f);
+
+    lista_ents.incluir(chao);
+    GC.incluirObstaculo(chao);
+
+    const float posicoes[][4] = {
+        {110.f, 640.f, 10.f, 100.f},
+        {235.f, 625.f, 140.f, 10.f},
+        {140.f, 375.f, 140.f, 10.f},
+        {330.f, 420.f, 10.f, 105.f},
+        {330.f, 220.f, 140.f, 10.f},
+        {485.f, 295.f, 140.f, 10.f},
+        {550.f, 65.f, 140.f, 10.f},
+        {700.f, 205.f, 140.f, 10.f},
+        {860.f, 100.f, 140.f, 10.f},
+        {445.f, 550.f, 140.f, 10.f},
+        {705.f, 370.f, 10.f, 75.f},
+        {805.f, 505.f, 140.f, 10.f}
+    };
+
+    for (int i = 0; i < 12; i++)
+    {
+        Plataforma* p = new Plataforma(posicoes[i][3] > posicoes[i][2] ? 6 : 5);
+
+        p->configurar(posicoes[i][0], posicoes[i][1],
+                     posicoes[i][2], posicoes[i][3]);
+
+        lista_ents.incluir(p);
+        GC.incluirObstaculo(p);
+    }
+
+    int quantidadePlataformas = 13;
+
+    // Paredes opcionais
+    const float opcionais[][4] = {
+        {575.f, 305.f, 10.f, 245.f},
+        {830.f, 25.f, 10.f, 180.f},
+        {700.f, 640.f, 10.f, 100.f},
+        {420.f, 640.f, 10.f, 100.f}
+    };
+
+    for (int i = 0; i < 4; i++)
+    {
+        if (quantidadePlataformas < maxPlataformas &&
+            rand() % 100 < 50)
+        {
+            Plataforma* p = new Plataforma(6);
+
+            p->configurar(opcionais[i][0], opcionais[i][1],
+                         opcionais[i][2], opcionais[i][3]);
+
+            lista_ents.incluir(p);
+            GC.incluirObstaculo(p);
+
+            quantidadePlataformas++;
+        }
+    }
+}
+
+void FaseSegunda::criarObstDificeis()
+{
+    const float posicoes[][2] = {
+        {175.f, 730.f},  // Obrigatoria
+        {475.f, 540.f},  // Obrigatoria
+        {875.f, 495.f},  // Obrigatoria
+        {600.f, 730.f},  // Opcional
+        {260.f, 615.f},  // Opcional
+        {920.f, 730.f}   // Nova opcional
+    };
+
+    int quantidadeRatoeiras = 0;
+
+    for (int i = 0; i < 6; i++)
+    {
+        if (quantidadeRatoeiras < maxRatoeiras &&
+            (i < 3 || rand() % 100 < 50))
+        {
+            Obst_Dificil* ratoeira = new Obst_Dificil(posicoes[i][0], posicoes[i][1]);
+
+            lista_ents.incluir(ratoeira);
+            GC.incluirObstaculo(ratoeira);
+
+            quantidadeRatoeiras++;
+        }
+    }
+}
+
+void FaseSegunda::criarProjeteis()
+{
+    criarNovelo();
+}
+
+void FaseSegunda::criarNovelo()
+{
+    if (pJogador != NULL)
+    {
+        for (vector<Gato*>::iterator it = gatos.begin();
+             it != gatos.end(); it++)
+        {
+            Gato* g = *it;
+
+            if (g == NULL || !g->getAtivo())
+                continue;
+
+            Jogador* alvo = escolherAlvo(g);
+            g->setJogador(alvo);
+
+            if (alvo == NULL || !g->verificarAtaque())
+                continue;
+
+            float xGato = g->getPosicao().x;
+            float yGato = g->getPosicao().y;
+            float xJogador = alvo->getPosicao().x;
+
+            float direcao = 1.f;
+            if (xJogador < xGato)
+                direcao = -1.f;
+
+            Novelo* novelo = new Novelo(xGato + g->getTamanho().x / 2.f, yGato + g->getTamanho().y / 2.f, direcao);
+            novelo->setDano(g->getForca());
+            lista_ents.incluir(novelo);
+            GC.incluirProjetil(novelo);
+        }
+    }
+}
+
+void FaseSegunda::criarInimgos()
+{
+    criarChefoes();
+    criarInimFaceis();
+}
+
+void FaseSegunda::criarObstaculo()
+{
+    criarPlataformas();
+    criarObstDificeis();
+}
+
+void FaseSegunda::setJogador(Jogador* pJ)
+{
+    Fase::setJogador(pJ);
+
+    for (vector<Gato*>::iterator it = gatos.begin();
+         it != gatos.end(); it++)
+    {
+        if (*it != NULL)
+            (*it)->setJogador(pJ);
+    }
+}
+
+bool FaseSegunda::getVenceu() const
+{
+    return venceu;
+}
+
+void FaseSegunda::pausar(bool pausa)
+{
+    for (vector<Gato*>::iterator it = gatos.begin();
+         it != gatos.end(); it++)
+    {
+        if (*it != NULL)
+            (*it)->pausar(pausa);
+    }
+}
+
+void FaseSegunda::reiniciar()
+{
+    gatos.clear();
+    GC.limpar();
+    lista_ents.limpar();
+
+    venceu = false;
+
+    criarObstaculo();
+    criarInimgos();
+
+    queijo = new Queijo(915.f, 70.f);
+    lista_ents.incluir(queijo);
+
+    setJogador(pJogador);
+}
+
+bool FaseSegunda::carregar()
+{
+    ifstream arquivo("inimigos.txt");
+
+    if (!arquivo.is_open())
+        return false;
+
+    gatos.clear();
+    GC.limpar();
+    lista_ents.limpar();
+
+    venceu = false;
+
+    if (!carregarObstaculos())
+    {
+        reiniciar();
+        return false;
+    }
+
+    string tipo;
+    bool sucesso = true;
+
+    while (sucesso && arquivo >> tipo)
+    {
+        if (tipo == "Aranha")
+        {
+            Aranha* aranha = new Aranha();
+
+            if (aranha->carregar(arquivo))
+            {
+                lista_ents.incluir(aranha);
+                GC.incluirInimigo(aranha);
+            }
+            else
+            {
+                delete aranha;
+                sucesso = false;
+            }
+        }
+        else if (tipo == "Gato")
+        {
+            Gato* g = new Gato();
+
+            if (g->carregar(arquivo))
+            {
+                gatos.push_back(g);
+                lista_ents.incluir(g);
+                GC.incluirInimigo(g);
+            }
+            else
+            {
+                delete g;
+                sucesso = false;
+            }
+        }
+        else
+        {
+            sucesso = false;
+        }
+    }
+
+    arquivo.close();
+
+    if (!sucesso || !carregarProjeteis())
+    {
+        reiniciar();
+        return false;
+    }
+
+    queijo = new Queijo();
+    lista_ents.incluir(queijo);
+
+    if (!queijo->carregar())
+    {
+        reiniciar();
+        return false;
+    }
+
+    setJogador(pJogador);
+
+    return true;
+}
+ 
+==================== Galinha.cpp ==================== 
+ 
+#include "Personagens.h"
+#include <iostream>
+#include <stdlib.h>
+
+using namespace std;
+using namespace Personagens;
+
+Galinha::Galinha(float x, float y) : Inimigo(x, y){
+
+    definirTamanho(44.f, 49.f);
+    carregarTextura("assets/galinha.png");
+
+    pJogador = NULL;
+    nivel_maldade = 2;
+    velocidadeX = 0.1f * nivel_maldade;
+
+}
+
+Galinha::~Galinha(){
+
+}
+
+void Galinha::salvar()
+{
+    ofstream arquivo("inimigos.txt", ios::app);
+
+    if (arquivo.is_open())
+    {
+        arquivo << "Galinha" << " "
+                << getPosicao().x << " "
+                << getPosicao().y << " "
+                << velocidadeX << " "
+                << velocidadeY << " "
+                << limiteEsquerdo << " "
+                << limiteDireito << endl;
+
+        arquivo.close();
+    }
+}
+
+bool Galinha::carregar(ifstream& arquivo)
+{
+    float posX, posY;
+    float velX, velY;
+    float esquerda, direita;
+
+    if (arquivo >> posX >> posY
+                >> velX >> velY
+                >> esquerda >> direita)
+    {
+        setPosicao(posX, posY);
+
+        posicaoAnterior = getPosicao();
+
+        velocidadeX = velX;
+        velocidadeY = velY;
+
+        configurarPatrulha(esquerda, direita);
+
+        relogioDisparo.restart();
+
+        return true;
+    }
+
+    return false;
+}
+
+void Galinha::danificar(Jogador* p)
+{
+    if (p != NULL)
+    {
+        float centroJogador = p->getPosicao().x + p->getTamanho().x / 2.f;
+
+        float centroInimigo = getPosicao().x + getTamanho().x / 2.f;
+
+        float direcao = -1.f;
+
+        if (centroJogador >= centroInimigo)
+        {
+            direcao = 1.f;
+        }
+
+        p->receberDanoContato(direcao, forca);
+    }
+}
+
+void Galinha::executar()
+{
+    mover();
+}
+
+void Galinha::mover()
+{
+    posicaoAnterior = getPosicao();
+
+    float gravidade = 0.01f;
+
+    velocidadeY += gravidade;
+
+    moverFigura(0.f, velocidadeY);
+    moverFigura(velocidadeX, 0.f);
+
+    // Mantem todo o corpo sobre a plataforma de patrulha.
+    if (getPosicao().x < limiteEsquerdo)
+    {
+        setPosicao(limiteEsquerdo, getPosicao().y);
+        if (velocidadeX < 0.f)
+            inverterDirecao();
+    }
+
+    if (getPosicao().x + getTamanho().x > limiteDireito)
+    {
+        setPosicao(limiteDireito - getTamanho().x, getPosicao().y);
+        if (velocidadeX > 0.f)
+            inverterDirecao();
+    }
+}
+
+void Galinha::setJogador(Jogador* p)
+{
+    pJogador = p;
+}
+
+bool Galinha::verificarAtaque()
+{
+    if (pJogador == NULL)
+        return false;
+
+    sf::Vector2f posGalinha = getPosicao();
+    sf::Vector2f posJogador = pJogador->getPosicao();
+
+    float distanciaX = posJogador.x - posGalinha.x;
+
+    if (distanciaX < 0.f)
+        distanciaX = -distanciaX;
+
+    if (distanciaX <= 250.f)
+    {
+        if (relogioDisparo.getElapsedTime().asSeconds() >= 3.f)
+        {
+            relogioDisparo.restart();
+            return true;
+        }
+    }
+
+    return false;
+}
+
+void Galinha::inverterDirecao()
+{
+    velocidadeX = -velocidadeX;
+}
+
+void Galinha::pausar(bool pausa)
+{
+    if (pausa)
+        relogioDisparo.stop();
+    else
+        relogioDisparo.start();
+}
+
+
+
+
+ 
+==================== Gato.cpp ==================== 
+ 
+#include "Personagens.h"
+#include <stdlib.h>
+
+using namespace std;
+using namespace Personagens;
+
+Gato::Gato(float x, float y) : Inimigo(x, y), pJogador(NULL)
+{
+    definirTamanho(68.f, 60.f);
+    carregarTextura("assets/gato.png");
+
+    nivel_maldade = 3;
+    velocidadeX = 0.12f * nivel_maldade;
+    velocidadeY = 0.f;
+
+    forca = 2;
+}
+
+Gato::~Gato()
+{
+}
+
+void Gato::executar()
+{
+    mover();
+}
+
+void Gato::mover()
+{
+    posicaoAnterior = getPosicao();
+
+    float gravidade = 0.01f;
+
+    velocidadeY += gravidade;
+
+    moverFigura(0.f, velocidadeY);
+    moverFigura(velocidadeX, 0.f);
+
+    if (getPosicao().x < limiteEsquerdo)
+    {
+        setPosicao(limiteEsquerdo, getPosicao().y);
+
+        if (velocidadeX < 0.f)
+            inverterDirecao();
+    }
+
+    if (getPosicao().x + getTamanho().x > limiteDireito)
+    {
+        setPosicao(limiteDireito - getTamanho().x, getPosicao().y);
+
+        if (velocidadeX > 0.f)
+            inverterDirecao();
+    }
+}
+
+void Gato::danificar(Jogador* p)
+{
+    if (p != NULL)
+    {
+        float centroJogador = p->getPosicao().x
+                            + p->getTamanho().x / 2.f;
+
+        float centroGato = getPosicao().x
+                         + getTamanho().x / 2.f;
+
+        float direcao = -1.f;
+
+        if (centroJogador >= centroGato)
+            direcao = 1.f;
+
+        p->receberDanoContato(direcao, forca);
+    }
+}
+
+void Gato::inverterDirecao()
+{
+    velocidadeX = -velocidadeX;
+}
+
+void Gato::salvar()
+{
+    ofstream arquivo("inimigos.txt", ios::app);
+
+    if (arquivo.is_open())
+    {
+        arquivo << "Gato" << " "
+                << getPosicao().x << " "
+                << getPosicao().y << " "
+                << velocidadeX << " "
+                << velocidadeY << " "
+                << limiteEsquerdo << " "
+                << limiteDireito << " "
+                << forca << endl;
+
+        arquivo.close();
+    }
+}
+
+bool Gato::carregar(ifstream& arquivo)
+{
+    float posX, posY;
+    float velX, velY;
+    float esquerda, direita;
+    short int forcaSalva;
+
+    if (arquivo >> posX >> posY
+                >> velX >> velY
+                >> esquerda >> direita
+                >> forcaSalva)
+    {
+        setPosicao(posX, posY);
+
+        posicaoAnterior = getPosicao();
+
+        velocidadeX = velX;
+        velocidadeY = velY;
+
+        configurarPatrulha(esquerda, direita);
+
+        forca = forcaSalva;
+
+        relogioDisparo.restart();
+
+        return true;
+    }
+
+    return false;
+}
+
+void Gato::setJogador(Jogador* p)
+{
+    pJogador = p;
+}
+
+bool Gato::verificarAtaque()
+{
+    if (pJogador == NULL || !getAtivo())
+        return false;
+
+    sf::Vector2f posGato = getPosicao();
+    sf::Vector2f posJogador = pJogador->getPosicao();
+
+    float distanciaX = posJogador.x - posGato.x;
+
+    if (distanciaX < 0.f)
+        distanciaX = -distanciaX;
+
+    if (distanciaX <= 350.f)
+    {
+        if (relogioDisparo.getElapsedTime().asSeconds() >= 3.f)
+        {
+            relogioDisparo.restart();
+            return true;
+        }
+    }
+
+    return false;
+}
+
+void Gato::pausar(bool pausa)
+{
+    if (pausa)
+        relogioDisparo.stop();
+    else
+        relogioDisparo.start();
+}
+
+
+
+ 
+==================== Gerenciador_Colisoes.cpp ==================== 
+ 
+#include "Gerenciadores.h"
+#include <iostream>
+#include <stdlib.h>
+
+using namespace std;
+using namespace Gerenciadores;
+
+
+Gerenciador_Colisoes::Gerenciador_Colisoes():
+pJog1(NULL), pJog2(NULL)
+{
+
+}
+
+Gerenciador_Colisoes::~Gerenciador_Colisoes(){
+
+}
+
+void Gerenciador_Colisoes::setJogador(Jogador* pJ)
+{
+    pJog1 = pJ;
+}
+
+const bool Gerenciador_Colisoes::verificarColisao(Entidade* pe1, Entidade* pe2) const
+{
+    if (pe1 == NULL || pe2 == NULL)
+    {
+        return false;
+    }
+
+    sf::FloatRect limites1 = pe1->getLimites();
+    sf::FloatRect limites2 = pe2->getLimites();
+
+    if (dynamic_cast<Jogador*>(pe1) != NULL)
+    {
+        if (dynamic_cast<Gato*>(pe2) != NULL)
+        {
+            limites2.position.x += 15.f;
+            limites2.size.x -= 30.f;
+        }
+        else if (dynamic_cast<Galinha*>(pe2) != NULL)
+        {
+            limites2.position.x += 8.f;
+            limites2.size.x -= 16.f;
+        }
+    }
+
+    return limites1.findIntersection(limites2).has_value();
+}
+
+void Gerenciador_Colisoes::tratarColisoesJogsObstacs()
+{
+    Jogador* jogadores[2] = {pJog1, pJog2};
+
+    for (int i = 0; i < 2; i++)
+    {
+        Jogador* pJog = jogadores[i];
+        if (pJog != NULL && pJog->getVidas() > 0)
+        {
+            pJog->restaurarVelocidade();
+
+            list<Obstaculo*>::iterator it;
+
+            for (it = LOs.begin(); it != LOs.end() && pJog->getVidas() > 0; it++)
+            {
+                Obstaculo* obstaculo = *it;
+
+                if (obstaculo != NULL)
+                {
+                    if (verificarColisao(pJog, obstaculo))
+                    {
+                        obstaculo->obstaculizar(pJog);
+                        obstaculo->executar();
+                    }
+                }
+            }
+        }
+    }
+}
+
+void Gerenciador_Colisoes::tratarColisoesJogsInimgs()
+{
+    Jogador* jogadores[2] = {pJog1, pJog2};
+
+    for (int i = 0; i < 2; i++)
+    {
+        Jogador* pJog = jogadores[i];
+        if (pJog != NULL && pJog->getVidas() > 0)
+        {
+            vector<Inimigo*>::iterator it;
+
+            for (it = LIs.begin(); it != LIs.end() && pJog->getVidas() > 0; it++)
+            {
+                Inimigo* inimigo = *it;
+
+                if (inimigo != NULL && inimigo->getAtivo())
+                {
+                    if (verificarColisao(pJog, inimigo))
+                    {
+                        pJog->colidir(inimigo);
+                    }
+                }
+            }
+        }
+    }
+}
+
+void Gerenciador_Colisoes::tratarColisoesInimgsInimgs()
+{
+    vector<Inimigo*>::iterator it1;
+    vector<Inimigo*>::iterator it2;
+
+    for (it1 = LIs.begin(); it1 != LIs.end(); it1++)
+    {
+        Inimigo* inimigo1 = *it1;
+
+        if (inimigo1 == NULL || !inimigo1->getAtivo())
+            continue;
+
+        it2 = it1;
+        it2++;
+
+        for (; it2 != LIs.end(); it2++)
+        {
+            Inimigo* inimigo2 = *it2;
+
+            if (inimigo2 == NULL || !inimigo2->getAtivo())
+                continue;
+
+            if (verificarColisao(inimigo1, inimigo2))
+            {
+                sf::FloatRect r1 = inimigo1->getLimites();
+                sf::FloatRect r2 = inimigo2->getLimites();
+
+                float centro1 = r1.position.x + r1.size.x / 2.f;
+                float centro2 = r2.position.x + r2.size.x / 2.f;
+
+                float topo1 = r1.position.y;
+                float topo2 = r2.position.y;
+
+                float base1 = topo1 + r1.size.y;
+                float base2 = topo2 + r2.size.y;
+
+                // Trata apenas encontros laterais
+                if (topo1 < base2 && base1 > topo2)
+                {
+                    if (centro1 < centro2)
+                    {
+                        inimigo2->setPosicao(
+                            r1.position.x + r1.size.x,
+                            topo2
+                        );
+                    }
+                    else
+                    {
+                        inimigo2->setPosicao(
+                            r1.position.x - r2.size.x,
+                            topo2
+                        );
+                    }
+
+                    inimigo1->inverterDirecao();
+                    inimigo2->inverterDirecao();
+                }
+            }
+        }
+    }
+}
+
+void Gerenciador_Colisoes::removerInimigosInativos(ListaEntidades& lista)
+{
+    vector<Inimigo*>::iterator it = LIs.begin();
+
+    while (it != LIs.end())
+    {
+        Inimigo* inimigo = *it;
+
+        if (inimigo == NULL)
+        {
+            it = LIs.erase(it);
+        }
+        else if (!inimigo->getAtivo())
+        {
+            it = LIs.erase(it);
+
+            lista.removerEntidade(inimigo);
+        }
+        else
+        {
+            it++;
+        }
+    }
+}
+
+void Gerenciador_Colisoes::tratarColisoesJogsProjeteis()
+{
+    Jogador* jogadores[2] = {pJog1, pJog2};
+
+    for (int i = 0; i < 2; i++)
+    {
+        Jogador* pJog = jogadores[i];
+        if (pJog != NULL && pJog->getVidas() > 0)
+        {
+            set<Projetil*>::iterator it;
+
+            for (it = LPs.begin(); it != LPs.end() && pJog->getVidas() > 0; it++)
+            {
+                Projetil* projetil = *it;
+
+                if (projetil != NULL)
+                {
+                    if (projetil->getAtivo())
+                    {
+                        if (verificarColisao(pJog, projetil))
+                        {
+                            // O dano dos projeteis respeita a mesma invulnerabilidade
+                            // temporaria usada na colisao com os inimigos.
+                            float direcao = 1.f;
+                            if (projetil->getPosicao().x >= pJog->getPosicao().x)
+                                direcao = -1.f;
+
+                            pJog->receberDanoContato(direcao, projetil->getDano());
+                            projetil->desativar();
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+void Gerenciador_Colisoes::removerProjeteisInativos(ListaEntidades& lista)
+{
+    set<Projetil*>::iterator it = LPs.begin();
+
+    while (it != LPs.end())
+    {
+        Projetil* projetil = *it;
+
+        if (projetil == NULL)
+        {
+            it = LPs.erase(it);
+        }
+        else
+        {
+            sf::FloatRect limites = projetil->getLimites();
+
+            // Desativar quando sair da tela
+            if (limites.position.x + limites.size.x < 0.f ||
+                limites.position.x > 1000.f ||
+                limites.position.y + limites.size.y < 0.f ||
+                limites.position.y > 750.f)
+            {
+                projetil->desativar();
+            }
+
+            if (!projetil->getAtivo())
+            {
+                // Primeiro retira do gerenciador
+                it = LPs.erase(it);
+
+                // Depois libera a memoria pela lista
+                lista.removerEntidade(projetil);
+            }
+            else
+            {
+                it++;
+            }
+        }
+    }
+}
+
+void Gerenciador_Colisoes::tratarColisoesProjeteisObstacs()
+{
+    set<Projetil*>::iterator itProj;
+    list<Obstaculo*>::iterator itObst;
+
+    for (itProj = LPs.begin(); itProj != LPs.end(); itProj++)
+    {
+        Projetil* projetil = *itProj;
+
+        if (projetil != NULL && projetil->getAtivo())
+        {
+            for (itObst = LOs.begin(); itObst != LOs.end(); itObst++)
+            {
+                Plataforma* plataforma = dynamic_cast<Plataforma*>(*itObst);
+
+                if (plataforma != NULL)
+                {
+                    if (verificarColisao(projetil, plataforma))
+                    {
+                        projetil->desativar();
+                        break;
+                    }
+                }
+            }
+        }
+    }
+}
+
+void Gerenciador_Colisoes::tratarColisoesInimgsObstacs()
+{
+    vector<Inimigo*>::iterator itIn;
+    list<Obstaculo*>::iterator itOb;
+
+    for (itIn = LIs.begin(); itIn != LIs.end(); itIn++)
+    {
+        Inimigo* inimigo = *itIn;
+
+        if (inimigo != NULL)
+        {
+            for (itOb = LOs.begin(); itOb != LOs.end(); itOb++)
+            {
+                Plataforma* plataforma = dynamic_cast<Plataforma*>(*itOb);
+
+                if (plataforma != NULL)
+                {
+                    if (verificarColisao(inimigo, plataforma))
+                    {
+                        plataforma->obstaculizar(inimigo);
+                    }
+                }
+            }
+        }
+    }
+}
+
+void Gerenciador_Colisoes::incluirInimigo(Inimigo* pi)
+{
+    if (pi != NULL)
+    {
+        LIs.push_back(pi);
+    }
+}
+
+void Gerenciador_Colisoes::incluirObstaculo(Obstaculo* po)
+{
+    if (po != NULL)
+    {
+        LOs.push_back(po);
+    }
+}
+
+void Gerenciador_Colisoes::incluirProjetil(Projetil* pj)
+{
+    if (pj != NULL)
+    {
+        LPs.insert(pj);
+    }
+}
+
+void Gerenciador_Colisoes::executar()
+{
+
+}
+
+void Gerenciador_Colisoes::limpar()
+{
+    LIs.clear();
+    LOs.clear();
+    LPs.clear();
+}
+
+void Gerenciador_Colisoes::setJogador2(Jogador* pJ)
+{
+    pJog2 = pJ;
+}
+
+void Gerenciador_Colisoes::tratarColisoesJogsJogs()
+{
+    if(pJog1 != NULL && pJog2 != NULL)
+    {
+        if(pJog1->getVidas() > 0 && pJog2->getVidas() > 0)
+        {
+            if(verificarColisao(pJog1, pJog2))
+            {
+                pJog1->colidir(pJog2);
+            }
+        }
+    }
+}
+ 
+==================== Gerenciador_Grafico.cpp ==================== 
+ 
+#include "Gerenciadores.h"
+#include <optional>
+#include <stdlib.h>
+
+using namespace std;
+using namespace Gerenciadores;
+
+Gerenciador_Grafico::Gerenciador_Grafico() :
+    janela(sf::VideoMode({1000, 750}), "Jogo")
+{
+    janela.setFramerateLimit(240);
+
+    sf::View vista(sf::FloatRect({0.f, 0.f}, {1000.f, 750.f}));
+    janela.setView(vista);
+
+    Ente::setGG(this);
+}
+
+Gerenciador_Grafico::~Gerenciador_Grafico()
+{
+    Ente::setGG(NULL);
+}
+
+void Gerenciador_Grafico::desenharEnte(Ente* pE)
+{
+    if (pE != NULL)
+        janela.draw(pE->getBody());
+}
+
+bool Gerenciador_Grafico::carregarTextura(sf::RectangleShape& figura, sf::Texture& textura, const std::string& caminho)
+{
+    if (textura.loadFromFile(caminho))
+    {
+        textura.setRepeated(true);
+        figura.setTexture(&textura);
+        figura.setFillColor(sf::Color::White);
+        return true;
+    }
+    return false;
+}
+
+bool Gerenciador_Grafico::estaAberta() const { return janela.isOpen(); }
+
+void Gerenciador_Grafico::tratarEventos()
+{
+    while (!caracteresDigitados.empty())
+    {
+        caracteresDigitados.pop();
+    }
+
+    while (const optional evento = janela.pollEvent())
+    {
+        if (evento->is<sf::Event::Closed>())
+            janela.close();
+
+        if (const sf::Event::TextEntered* texto =
+            evento->getIf<sf::Event::TextEntered>())
+        {
+            caracteresDigitados.push(texto->unicode);
+        }
+    }
+}
+
+void Gerenciador_Grafico::limpar() { janela.clear(); }
+
+void Gerenciador_Grafico::mostrar() { janela.display(); }
+
+bool Gerenciador_Grafico::teclaPressionada(sf::Keyboard::Key tecla) const
+{
+    return sf::Keyboard::isKeyPressed(tecla);
+}
+
+void Gerenciador_Grafico::configurarFigura(sf::RectangleShape& figura, float x, float y, float largura, float altura, sf::Color cor)
+{
+    figura.setSize(sf::Vector2f(largura, altura));
+    figura.setFillColor(cor);
+    figura.setPosition(sf::Vector2f(x, y));
+}
+
+void Gerenciador_Grafico::posicionarFigura(sf::RectangleShape& figura, float x, float y)
+{
+    figura.setPosition(sf::Vector2f(x, y));
+}
+
+void Gerenciador_Grafico::dimensionarFigura(sf::RectangleShape& figura, float largura, float altura)
+{
+    figura.setSize(sf::Vector2f(largura, altura));
+}
+
+void Gerenciador_Grafico::colorirFigura(sf::RectangleShape& figura, sf::Color cor)
+{
+    figura.setFillColor(cor);
+}
+
+void Gerenciador_Grafico::moverFigura(sf::RectangleShape& figura, float x, float y)
+{
+    figura.move(sf::Vector2f(x, y));
+}
+
+sf::Vector2f Gerenciador_Grafico::obterPosicao(const sf::RectangleShape& figura) const
+{
+    return figura.getPosition();
+}
+
+sf::Vector2f Gerenciador_Grafico::obterTamanho(const sf::RectangleShape& figura) const
+{
+    return figura.getSize();
+}
+
+sf::FloatRect Gerenciador_Grafico::obterLimites(const sf::RectangleShape& figura) const
+{
+    return figura.getGlobalBounds();
+}
+
+void Gerenciador_Grafico::desenharTexto(const sf::Text& texto)
+{
+    janela.draw(texto);
+}
+
+void Gerenciador_Grafico::fechar()
+{
+    janela.close();
+}
+
+bool Gerenciador_Grafico::obterCaractereDigitado(char32_t& caractere)
+{
+    if (caracteresDigitados.empty())
+        return false;
+
+    caractere = caracteresDigitados.front();
+    caracteresDigitados.pop();
+
+    return true;
+}
+ 
+==================== Inimigo.cpp ==================== 
+ 
+#include "Personagens.h"
+
+using namespace Personagens;
+
+Inimigo::Inimigo(float x, float y) : Personagem(x, y), nivel_maldade(1), forca(1)
+{
+    velocidadeY = 0.f;
+    ativo = true;
+    limiteEsquerdo = 200.f;
+    limiteDireito = 399.f;
+}
+
+Inimigo::~Inimigo(){
+
+}
+
+int Inimigo::getForca() const
+{
+    return forca;
+}
+
+void Inimigo::salvarDataBuffer(){
+
+}
+
+void Inimigo::pararQueda()
+{
+    velocidadeY = 0.f;
+}
+
+float Inimigo::getVelocidadeY() const
+{
+    return velocidadeY;
+}
+
+sf::Vector2f Inimigo::getPosicaoAnterior() const
+{
+    return posicaoAnterior;
+}
+
+bool Inimigo::getAtivo() const
+{
+    return ativo;
+}
+
+void Inimigo::desativar()
+{
+    ativo = false;
+}
+
+void Inimigo::configurarPatrulha(float esquerda, float direita)
+{
+    limiteEsquerdo = esquerda;
+    limiteDireito = direita;
+}
+ 
+==================== Jogador.cpp ==================== 
+ 
+#include "Personagens.h"
+#include <iostream>
+#include <fstream>
+
+using namespace std;
+
+using namespace Personagens;
+
+Jogador::Jogador(float x, float y, int numero) : Personagem(x, y), numeroJogador(numero)
+{
+
+    inicializa();
+
+    definirTamanho(35.f, 45.f);
+    carregarTextura("assets/rato.png");
+    if (numeroJogador == 2)
+        definirCor(sf::Color(180, 130, 85));
+    posicaoAnterior = getPosicao();
+}
+
+Jogador::~Jogador(){
+
+}
+
+
+
+void Jogador::colidir(Inimigo* pIn)
+{
+    if (pIn != NULL && pIn->getAtivo())
+    {
+        sf::FloatRect jog = getLimites();
+        sf::FloatRect inim = pIn->getLimites();
+
+        sf::Vector2f anteriorJ = getPosicaoAnterior();
+        sf::Vector2f anteriorI = pIn->getPosicaoAnterior();
+
+        float posXJogador = jog.position.x;
+        float topoJ = jog.position.y;
+
+        float esqI = inim.position.x;
+        float dirI = esqI + inim.size.x;
+        float topoI = inim.position.y;
+        float baseI = topoI + inim.size.y;
+
+        // Jogador cai sobre o inimigo
+        if (anteriorJ.y + jog.size.y <= anteriorI.y &&
+            getVelY() >= 0.f)
+        {
+            setPosicao(posXJogador, topoI - jog.size.y);
+            impulsionar();
+
+            pIn->desativar();
+            adicionarPontos(100);
+
+            cout << "Inimigo eliminado!" << endl;
+            cout<<"Pontuacao: "<< getPontos() << endl;
+        }
+
+        // Jogador bate por baixo
+        else if (anteriorJ.y >= anteriorI.y + inim.size.y && getVelY() < 0.f)
+        {
+            setPosicao(posXJogador, baseI);
+            pararSubida();
+
+            pIn->danificar(this);
+        }
+
+        // Colisao lateral
+        else
+        {
+            float centroJ = posXJogador + jog.size.x / 2.f;
+            float centroI = esqI + inim.size.x / 2.f;
+
+            if (centroJ < centroI)
+            {
+                setPosicao(esqI - jog.size.x, topoJ);
+            }
+            else
+            {
+                setPosicao(dirI, topoJ);
+            }
+
+            pIn->danificar(this);
+        }
+    }
+}
+
+void Jogador::executar()
+{
+    mover();
+    saiuDoChao();
+}
+
+void Jogador::salvar()
+{
+    const char* caminho = "jogador.txt";
+    if (numeroJogador == 2)
+        caminho = "jogador2.txt";
+    ofstream arquivo(caminho);
+
+    if (arquivo.is_open())
+    {
+        arquivo << getPosicao().x << " "
+                << getPosicao().y << endl;
+
+        arquivo << num_vidas << endl;
+        arquivo << pontos << endl;
+
+        arquivo << velX << " " << velY << endl;
+        arquivo << noChao << endl;
+
+        arquivo.close();
+    }
+    else
+    {
+        cout << "Erro ao salvar jogador!" << endl;
+    }
+}
+
+void Jogador::inicializa()
+{
+    velX = 0.5f;
+    velY = 0.f;
+    noChao = false;
+    impulsoX = 0.f;
+    invulneravel = false;
+    pontos = 0;
+}
+
+void Jogador::saiuDoChao(){
+
+    noChao = false;
+
+}
+
+void Jogador::mover()
+{
+    sf::Keyboard::Key esquerda = sf::Keyboard::Key::A;
+    sf::Keyboard::Key direita = sf::Keyboard::Key::D;
+    sf::Keyboard::Key salto = sf::Keyboard::Key::W;
+
+    if (numeroJogador == 2)
+    {
+        esquerda = sf::Keyboard::Key::Left;
+        direita = sf::Keyboard::Key::Right;
+        salto = sf::Keyboard::Key::Up;
+    }
+
+    float gravidade = 0.01f;
+
+    posicaoAnterior = getPosicao();
+
+    if (invulneravel &&
+        relogioDano.getElapsedTime().asSeconds() >= 0.5f)
+    {
+        invulneravel = false;
+    }
+
+    if (teclaPressionada(salto))
+    {
+        pular();
+    }
+
+    velY += gravidade;
+    moverFigura(0.f, velY);
+
+    // Durante os primeiros 0.2 segundos, aplica o knockback
+    if (invulneravel &&
+        relogioDano.getElapsedTime().asSeconds() < 0.2f)
+    {
+        moverFigura(impulsoX, 0.f);
+    }
+    else
+    {
+        if (teclaPressionada(esquerda))
+        {
+            moverFigura(-velX, 0.f);
+        }
+
+        if (teclaPressionada(direita))
+        {
+            moverFigura(velX, 0.f);
+        }
+    }
+
+    // Limite esquerdo
+    if (getPosicao().x < 0.f)
+    {
+        setPosicao(0.f, getPosicao().y);
+    }
+
+    // Limite direito
+    if (getPosicao().x + getTamanho().x > 1000.f)
+    {
+        setPosicao(1000.f - getTamanho().x, getPosicao().y);
+    }
+}
+
+void Jogador::pararQueda()
+{
+    velY = 0.f;
+    noChao = true;
+}
+
+float Jogador::getVelY() const
+{
+    return velY;
+}
+
+void Jogador::pular()
+{
+    if(noChao)
+    {
+        if(velX == 0.25f)
+            velY = -0.6f;
+        else
+            velY = -1.8f;
+
+        noChao = false;
+    }
+}
+
+sf::Vector2f Jogador::getPosicaoAnterior() const
+{
+    return posicaoAnterior;
+}
+
+void Jogador::pararSubida()
+{
+    velY = 0.f;
+    noChao = false;
+}
+
+void Jogador::diminuirVelocidade()
+{
+    velX = 0.25f;
+}
+
+void Jogador::restaurarVelocidade()
+{
+    velX = 0.5f;
+}
+
+void Jogador::perderVida()
+{
+    operator--();
+}
+
+int Jogador::getVidas() const
+{
+    return num_vidas;
+}
+
+void Jogador::receberDanoContato(float direcao, int dano)
+{
+    if (!invulneravel)
+    {
+        for (int i = 0; i < dano; i++)
+            perderVida();
+
+        cout << "Vidas restantes: " << getVidas() << endl;
+
+        impulsoX = 1.5f * direcao;
+        velY = -0.9f;
+        noChao = false;
+
+        invulneravel = true;
+        relogioDano.restart();
+    }
+}
+
+void Jogador::impulsionar()
+{
+    velY = -1.0f;
+    noChao = false;
+}
+
+void Jogador::adicionarPontos(int quantidade)
+{
+    operator+=(quantidade);
+}
+
+int Jogador::getPontos() const{
+    return pontos;
+}
+
+void Jogador::prepararNovaFase()
+{
+    if (numeroJogador == 1)
+        setPosicao(20.f, 695.f);
+    else
+        setPosicao(60.f, 695.f);
+    posicaoAnterior = getPosicao();
+
+    velX = 0.5f;
+    velY = 0.f;
+    impulsoX = 0.f;
+
+    noChao = false;
+    invulneravel = false;
+}
+
+void Jogador::pausar(bool pausa)
+{
+    if (pausa)
+        relogioDano.stop();
+    else
+        relogioDano.start();
+}
+
+void Jogador::reiniciar()
+{
+    inicializa();
+    prepararNovaFase();
+
+    num_vidas = 3;
+
+    relogioDano.restart();
+}
+
+bool Jogador::carregar()
+{
+    const char* caminho = "jogador.txt";
+    if (numeroJogador == 2)
+        caminho = "jogador2.txt";
+    ifstream arquivo(caminho);
+
+    if (!arquivo.is_open())
+    {
+        cout << "Erro ao carregar jogador!" << endl;
+        return false;
+    }
+
+    float posX, posY;
+    int vidasSalvas, pontosSalvos;
+    float velXSalva, velYSalva;
+    bool noChaoSalvo;
+
+    if (!(arquivo >> posX >> posY
+                  >> vidasSalvas
+                  >> pontosSalvos
+                  >> velXSalva >> velYSalva
+                  >> noChaoSalvo))
+    {
+        return false;
+    }
+
+    setPosicao(posX, posY);
+    posicaoAnterior = getPosicao();
+
+    num_vidas = vidasSalvas;
+    pontos = pontosSalvos;
+
+    velX = velXSalva;
+    velY = velYSalva;
+
+    noChao = noChaoSalvo;
+
+    impulsoX = 0.f;
+    invulneravel = false;
+
+    relogioDano.restart();
+
+    arquivo.close();
+
+    return true;
+}
+
+void Jogador::operator--()
+{
+    if (num_vidas > 0)
+        num_vidas--;
+}
+
+void Jogador::operator+=(int pontosGanhos)
+{
+    pontos += pontosGanhos;
+}
+
+void Jogador::colidir(Jogador* p)
+{
+    if (p != NULL)
+    {
+        // Este jogador esta sobre o outro
+        if (getPosicaoAnterior().y + getTamanho().y <= p->getPosicaoAnterior().y + 0.1f)
+        {
+            setPosicao(getPosicao().x, p->getPosicao().y - getTamanho().y);
+
+            pararQueda();
+        }
+
+        // O outro jogador esta sobre este
+        else if (p->getPosicaoAnterior().y + p->getTamanho().y <= getPosicaoAnterior().y + 0.1f)
+        {
+            p->setPosicao(p->getPosicao().x, getPosicao().y - p->getTamanho().y);
+
+            p->pararQueda();
+        }
+
+        // Colisao lateral
+        else
+        {
+            setPosicao(getPosicaoAnterior().x, getPosicao().y);
+
+            p->setPosicao(p->getPosicaoAnterior().x, p->getPosicao().y);
+        }
+    }
+}
+
+ 
+==================== Jogo.cpp ==================== 
+ 
+#include "Jogo.h"
+#include <iostream>
+#include <fstream>
+
+using namespace std;
+
+Jogo::Jogo() : pJog1(20.f, 695.f, 1), pJog2(60.f, 695.f, 2), noMenu(true), faseAtual(1),
+               pausado(false), modoTeste(false), modoDupla(false)
+{
+    fase1.setJogador(&pJog1);
+    fase2.setJogador(&pJog1);
+
+    menu.setJogo(this);
+
+    executar();
+}
+
+Jogo::~Jogo()
+{
+
+}
+
+void Jogo::executar()
+{
+    bool teclaPAnterior = false;
+
+    while (GG.estaAberta())
+    {
+        GG.tratarEventos();
+
+        if (!GG.estaAberta())
+            break;
+
+        // Menu principal
+        if (noMenu)
+        {
+            GG.limpar();
+
+            menu.executar();
+
+            if (!GG.estaAberta())
+                break;
+
+            GG.mostrar();
+
+            continue;
+        }
+
+        // Controle da pausa
+        bool teclaPAtual = GG.teclaPressionada(sf::Keyboard::Key::P);
+
+        if (teclaPAtual && !teclaPAnterior)
+        {
+            pausar(!pausado);
+        }
+
+        teclaPAnterior = teclaPAtual;
+
+        // Menu de pausa
+        if (pausado)
+        {
+            GG.limpar();
+
+            menu.executar();
+
+            if (!GG.estaAberta())
+                break;
+
+            GG.mostrar();
+
+            continue;
+        }
+
+        GG.limpar();
+
+        if (pJog1.getVidas() > 0)
+            pJog1.executar();
+
+        if (modoDupla && pJog2.getVidas() > 0)
+            pJog2.executar();
+
+        if (faseAtual == 1)
+        {
+            fase1.executar();
+        }
+        else
+        {
+            fase2.executar();
+        }
+
+        if (pJog1.getVidas() <= 0 && (!modoDupla || pJog2.getVidas() <= 0))
+        {
+            finalizarJogo(false);
+            continue;
+        }
+
+        if (faseAtual == 1 && fase1.getVenceu())
+        {
+            cout << "FASE 1 CONCLUIDA!" << endl;
+            cout << "Pontuacao: "
+                      << getPontuacao() << endl;
+
+            faseAtual = 2;
+            pJog1.prepararNovaFase();
+            if (modoDupla)
+                pJog2.prepararNovaFase();
+
+            continue;
+        }
+
+        if (faseAtual == 2 && fase2.getVenceu())
+        {
+            finalizarJogo(true);
+            continue;
+        }
+
+        if (pJog1.getVidas() > 0)
+            pJog1.desenhar();
+        if (modoDupla && pJog2.getVidas() > 0)
+            pJog2.desenhar();
+        menu.desenharPlacar(getPontuacao(), pJog1.getVidas(), pJog2.getVidas(), modoDupla);
+
+        GG.mostrar();
+    }
+}
+
+void Jogo::iniciarJogo(int fase)
+{
+
+    pJog1.reiniciar();
+    pJog2.reiniciar();
+
+    fase1.reiniciar();
+    fase2.reiniciar();
+
+    faseAtual = fase;
+    faseInicial = fase;
+
+    pausado = false;
+    noMenu = false;
+}
+
+void Jogo::sair()
+{
+    GG.fechar();
+}
+
+void Jogo::pausar(bool pausa)
+{
+    pausado = pausa;
+
+    pJog1.pausar(pausado);
+    if (modoDupla)
+        pJog2.pausar(pausado);
+
+    if (faseAtual == 1)
+        fase1.pausar(pausado);
+    else
+        fase2.pausar(pausado);
+
+    if (pausado)
+    {
+        menu.setTipoMenu(2);
+        cout << "JOGO PAUSADO!" << endl;
+    }
+    else
+    {
+        cout << "JOGO RETOMADO!" << endl;
+    }
+}
+
+void Jogo::voltarMenu()
+{
+    pausado = false;
+    noMenu = true;
+
+    menu.setTipoMenu(0);
+}
+
+int Jogo::getPontuacao() const
+{
+    if (modoDupla)
+        return pJog1.getPontos() + pJog2.getPontos();
+    return pJog1.getPontos();
+}
+
+void Jogo::finalizarJogo(bool venceu)
+{
+    pausado = false;
+    noMenu = true;
+
+    if (!modoTeste)
+    {
+        ranking.adicionarPontuacao(getPontuacao(), nomeJogador);
+        ranking.salvar();
+    }
+
+    if (venceu)
+        menu.setTipoMenu(4);
+    else
+        menu.setTipoMenu(3);
+}
+
+void Jogo::setNomeJogador(const string& nome)
+{
+    nomeJogador = nome;
+}
+
+const string& Jogo::getNomeJogador() const
+{
+    return nomeJogador;
+}
+
+Ranking& Jogo::getRanking()
+{
+    return ranking;
+}
+
+void Jogo::setModoTeste(bool teste)
+{
+    modoTeste = teste;
+}
+
+void Jogo::salvarJogo()
+{
+    if (!modoTeste)
+    {
+        ofstream arquivo("jogo.txt");
+
+        if (arquivo.is_open())
+        {
+            arquivo << faseAtual << endl;
+            arquivo << nomeJogador << endl;
+            arquivo << modoDupla << endl;
+            arquivo.close();
+
+            pJog1.salvar();
+            if (modoDupla)
+                pJog2.salvar();
+
+            if (faseAtual == 1)
+                fase1.salvar();
+            else
+                fase2.salvar();
+
+            cout << "Jogo salvo!" << endl;
+        }
+        else
+        {
+            cout << "Erro ao salvar jogo!" << endl;
+        }
+    }
+    else
+    {
+        cout << "Nao e possivel salvar partidas de teste!" << endl;
+    }
+}
+
+void Jogo::carregarJogo()
+{
+    ifstream arquivo("jogo.txt");
+
+    int faseSalva;
+    string nomeSalvo;
+    bool duplaSalva;
+
+    if (arquivo >> faseSalva &&
+        getline(arquivo >> ws, nomeSalvo) &&
+        (faseSalva == 1 || faseSalva == 2) &&
+        (arquivo >> duplaSalva) &&
+        pJog1.carregar() && (!duplaSalva || pJog2.carregar()))
+    {
+        bool sucesso;
+
+        if (faseSalva == 1)
+            sucesso = fase1.carregar();
+        else
+            sucesso = fase2.carregar();
+
+        if (sucesso)
+        {
+            faseAtual = faseSalva;
+            nomeJogador = nomeSalvo;
+            setModoDupla(duplaSalva);
+
+            if (faseAtual == 1)
+                fase2.reiniciar();
+            else
+                fase1.reiniciar();
+
+            modoTeste = false;
+            noMenu = false;
+
+            pausar(false);
+
+            cout << "Jogo carregado!" << endl;
+        }
+        else
+        {
+            cout << "Erro ao carregar fase!" << endl;
+        }
+    }
+    else
+    {
+        cout << "Erro ao carregar jogo!" << endl;
+    }
+
+    arquivo.close();
+}
+
+void Jogo::setModoDupla(bool dupla)
+{
+    modoDupla = dupla;
+    if (modoDupla)
+    {
+        fase1.setJogador2(&pJog2);
+        fase2.setJogador2(&pJog2);
+    }
+    else
+    {
+        fase1.setJogador2(NULL);
+        fase2.setJogador2(NULL);
+    }
+}
+
+void Jogo::reiniciarJogo()
+{
+    if (modoTeste)
+        iniciarJogo(faseInicial);
+    else
+        iniciarJogo(1);
+}
+ 
+==================== LimitesGeograficos.cpp ==================== 
+ 
+#include "Obstaculos.h"
+
+using namespace Obstaculos;
+
+LimitesGeograficos::LimitesGeograficos(){
+
+}
+
+LimitesGeograficos::~LimitesGeograficos(){
+
+}
+
+void LimitesGeograficos::direita(){
+
+    body.setSize(sf::Vector2f(1.f, 400.f));
+    body.setFillColor(sf::Color::White);
+    body.setPosition(sf::Vector2f(399.f, 0.f));
+}
+
+void LimitesGeograficos::esquerda(){
+
+    body.setSize(sf::Vector2f(1.f, 400.f));
+    body.setFillColor(sf::Color::White);
+    body.setPosition(sf::Vector2f(0.f, 0.f));
+}
+
+void LimitesGeograficos::executar(){
+
+}
+
+void LimitesGeograficos::salvar(){
+
+}
+ 
+==================== Lista.cpp ==================== 
+ 
+#include "Listas.h"
+
+
+
+
+ 
+==================== ListaEntidades.cpp ==================== 
+ 
+#include "Listas.h"
+
+using namespace Listas;
+
+ListaEntidades::ListaEntidades()
+{
+
+}
+
+ListaEntidades::~ListaEntidades()
+{
+
+}
+
+void ListaEntidades::incluir(Entidade* pE)
+{
+    LEs.incluir(pE);
+}
+
+void ListaEntidades::removerEntidade(Entidade* entidade)
+{
+    LEs.remover(entidade);
+}
+
+void ListaEntidades::removerEntidade(int pos)
+{
+    LEs.remover(pos);
+}
+
+void ListaEntidades::percorrer()
+{
+    LEs.percorrer();
+}
+
+void ListaEntidades::desenhar()
+{
+    LEs.desenhar();
+}
+
+void ListaEntidades::limpar()
+{
+    LEs.limpar();
+}
+
+void ListaEntidades::salvar()
+{
+    LEs.salvar();
+}
+
+
+
+ 
+==================== main.cpp ==================== 
+ 
+#include "Jogo.h"
+#include <stdlib.h>
+#include <time.h>
+
+
+int main()
+{
+    srand(static_cast<unsigned int>(time(NULL)));
+
+    Jogo jogo;
+
+    return 0;
+}
+ 
+==================== Menu.cpp ==================== 
+ 
+#include "Menu.h"
+#include "Gerenciadores.h"
+#include "Jogo.h"
+#include <iostream>
+#include <string>
+#include <stdlib.h>
+
+using namespace std;
+Menu::Menu() : pJogo(NULL),
+               opcaoSelecionada(0),
+               teclaCimaAnterior(false),
+               teclaBaixoAnterior(false),
+               teclaEnterAnterior(false),
+               tipoMenu(0),
+               nomeJogador(""),
+               teclaBackspaceAnterior(false)
+{
+    if (!fonte.openFromFile("arial.ttf"))
+    {
+        cout << "Erro ao carregar a fonte!" << endl;
+    }
+
+    definirFigura(0.f, 0.f, 1000.f, 750.f, sf::Color::White);
+    carregarTextura("assets/fundo_menu.png");
+}
+
+Menu::~Menu()
+{
+
+}
+
+void Menu::executar()
+{
+    desenhar();
+
+    if (pGG != NULL)
+    {
+        bool teclaCimaAtual = pGG->teclaPressionada(sf::Keyboard::Key::Up);
+        bool teclaBaixoAtual = pGG->teclaPressionada(sf::Keyboard::Key::Down);
+        bool teclaEnterAtual = pGG->teclaPressionada(sf::Keyboard::Key::Enter);
+        bool teclaEscAtual = pGG->teclaPressionada(sf::Keyboard::Key::Escape);
+
+        int quantidadeOpcoes = 0;
+
+
+        if (tipoMenu == 5)
+        {
+            char32_t caractere;
+
+            while (pGG->obterCaractereDigitado(caractere))
+            {
+
+                if (caractere >= 32 && caractere <= 126 &&
+                    nomeJogador.size() < 16)
+                {
+                    nomeJogador += static_cast<char>(caractere);
+                }
+            }
+
+
+            bool teclaBackspaceAtual =
+                pGG->teclaPressionada(sf::Keyboard::Key::Backspace);
+
+            if (teclaBackspaceAtual && !teclaBackspaceAnterior &&
+                !nomeJogador.empty())
+            {
+                nomeJogador.pop_back();
+            }
+
+            teclaBackspaceAnterior = teclaBackspaceAtual;
+        }
+
+        switch (tipoMenu)
+        {
+            case 0:
+                quantidadeOpcoes = 5;
+                break;
+
+            case 1:
+                quantidadeOpcoes = 3;
+                break;
+
+            case 2:
+                quantidadeOpcoes = 4;
+                break;
+
+            case 3:
+            case 4:
+                quantidadeOpcoes = 3;
+                break;
+
+            case 7:
+                quantidadeOpcoes = 3;
+                break;
+
+            case 6:
+                quantidadeOpcoes = 1;
+                break;
+        }
+
+        // Navegacao para cima
+        if (tipoMenu != 5 && teclaCimaAtual && !teclaCimaAnterior)
+        {
+            opcaoSelecionada--;
+
+            if (opcaoSelecionada < 0)
+                opcaoSelecionada = quantidadeOpcoes - 1;
+        }
+
+        // Navegacao para baixo
+        if (tipoMenu != 5 && teclaBaixoAtual && !teclaBaixoAnterior)
+        {
+            opcaoSelecionada++;
+
+            if (opcaoSelecionada >= quantidadeOpcoes)
+                opcaoSelecionada = 0;
+        }
+
+        // Voltar ao menu principal com Esc
+        if (tipoMenu == 7 && teclaEscAtual)
+        {
+            setTipoMenu(0);
+            teclaEnterAnterior = teclaEnterAtual;
+            return;
+        }
+
+        if (tipoMenu == 5 && teclaEscAtual)
+        {
+            setTipoMenu(0);
+            nomeJogador.clear();
+            teclaEnterAnterior = teclaEnterAtual;
+            return;
+        }
+
+            // Confirmacao do nome
+        if (tipoMenu == 5 &&
+            teclaEnterAtual && !teclaEnterAnterior)
+        {
+            if (nomeJogador.find_first_not_of(' ') != string::npos && pJogo != NULL)
+            {
+                pJogo->setModoTeste(false);
+                pJogo->setNomeJogador(nomeJogador);
+                pJogo->iniciarJogo();
+            }
+        }
+
+
+        // Confirmacao da opcao
+        if (tipoMenu != 5 &&
+        teclaEnterAtual && !teclaEnterAnterior)
+        {
+            if (pJogo != NULL)
+            {
+                switch (tipoMenu)
+                {
+                    // Menu principal
+                    case 0:
+                        switch (opcaoSelecionada)
+                        {
+                            case 0:
+                                nomeJogador.clear();
+                                setTipoMenu(7);
+                                break;
+
+                            case 1:
+                                setTipoMenu(1);
+                                break;
+
+                            case 2:
+                                pJogo->carregarJogo();
+                                break;
+
+                            case 3:
+                                setTipoMenu(6);
+                                break;
+
+                            case 4:
+                                pJogo->sair();
+                                return;
+
+                        }
+                        break;
+
+                    // Escolha do modo de jogo
+                    case 7:
+                        if (opcaoSelecionada == 2)
+                            setTipoMenu(0);
+                        else
+                        {
+                            pJogo->setModoDupla(opcaoSelecionada == 1);
+                            nomeJogador.clear();
+                            setTipoMenu(5);
+                        }
+                        break;
+
+                    // Selecao de fases
+                    case 1:
+                        switch (opcaoSelecionada)
+                        {
+                            case 0:
+                                pJogo->setModoDupla(false);
+                                pJogo->setModoTeste(true);
+                                pJogo->iniciarJogo(1);
+                                break;
+
+                            case 1:
+                                pJogo->setModoDupla(false);
+                                pJogo->setModoTeste(true);
+                                pJogo->iniciarJogo(2);
+                                break;
+
+                            case 2:
+                                setTipoMenu(0);
+                                opcaoSelecionada = 1;
+                                break;
+                        }
+                        break;
+
+                    // Menu de pausa
+                    case 2:
+                        switch (opcaoSelecionada)
+                        {
+                            case 0:
+                                pJogo->pausar(false);
+                                break;
+
+                            case 1:
+                                pJogo->salvarJogo();
+                                break;
+
+                            case 2:
+                                pJogo->voltarMenu();
+                                break;
+
+                            case 3:
+                                pJogo->sair();
+                                return;
+                        }
+                        break;
+
+
+                    // Game Over e Vitoria
+                    case 3:
+                    case 4:
+                        switch (opcaoSelecionada)
+                        {
+                            case 0:
+                                pJogo->reiniciarJogo();
+                                break;
+
+                            case 1:
+                                pJogo->voltarMenu();
+                                break;
+
+                            case 2:
+                                pJogo->sair();
+                                return;
+                        }
+                        break;
+
+                    case 6:
+                        setTipoMenu(0);
+                        break;
+                }
+            }
+        }
+
+        teclaCimaAnterior = teclaCimaAtual;
+        teclaBaixoAnterior = teclaBaixoAtual;
+        teclaEnterAnterior = teclaEnterAtual;
+
+        sf::Text titulo(fonte);
+
+        titulo.setCharacterSize(50);
+        titulo.setFillColor(sf::Color::Yellow);
+
+        // Desenha o menu principal
+        if (tipoMenu == 0)
+        {
+            titulo.setString("RATINHO NA FAZENDA");
+            titulo.setPosition({220.f, 100.f});
+
+            pGG->desenharTexto(titulo);
+
+            const string opcoes[5] = {
+                "Novo jogo",
+                "Selecionar fase",
+                "Carregar jogo",
+                "Ranking",
+                "Sair"
+            };
+
+            const float posicoes[][2] = {
+                {420.f, 250.f},
+                {380.f, 325.f},
+                {395.f, 400.f},
+                {435.f, 475.f},
+                {470.f, 550.f}
+            };
+
+            for (int i = 0; i < 5; i++)
+            {
+                sf::Text texto(fonte);
+
+                texto.setString(opcoes[i]);
+                texto.setCharacterSize(35);
+                texto.setPosition({posicoes[i][0], posicoes[i][1]});
+
+                if (i == opcaoSelecionada)
+                    texto.setFillColor(sf::Color::Yellow);
+                else
+                    texto.setFillColor(sf::Color::White);
+
+                pGG->desenharTexto(texto);
+            }
+        }
+
+        else if (tipoMenu == 7)
+        {
+            titulo.setString("MODO DE JOGO");
+            titulo.setPosition({300.f, 100.f});
+            pGG->desenharTexto(titulo);
+
+            const string opcoes[3] = {"Um jogador", "Dois jogadores", "Voltar"};
+            const float posicoes[][2] = {{400.f, 250.f}, {370.f, 325.f}, {455.f, 400.f}};
+            for (int i = 0; i < 3; i++)
+            {
+                sf::Text texto(fonte);
+                texto.setString(opcoes[i]);
+                texto.setCharacterSize(35);
+                texto.setPosition({posicoes[i][0], posicoes[i][1]});
+                if (i == opcaoSelecionada)
+                    texto.setFillColor(sf::Color::Yellow);
+                else
+                    texto.setFillColor(sf::Color::White);
+                pGG->desenharTexto(texto);
+            }
+        }
+
+        // Desenha o menu de selecao de fases
+        else if (tipoMenu == 1)
+        {
+            titulo.setString("SELECIONAR FASE");
+            titulo.setPosition({270.f, 100.f});
+
+            pGG->desenharTexto(titulo);
+
+            const string opcoes[3] = {
+                "Primeira fase",
+                "Segunda fase",
+                "Voltar"
+            };
+
+            const float posicoes[][2] = {
+                {400.f, 250.f},
+                {390.f, 325.f},
+                {455.f, 400.f}
+            };
+
+            for (int i = 0; i < 3; i++)
+            {
+                sf::Text texto(fonte);
+
+                texto.setString(opcoes[i]);
+                texto.setCharacterSize(35);
+                texto.setPosition({posicoes[i][0], posicoes[i][1]});
+
+                if (i == opcaoSelecionada)
+                    texto.setFillColor(sf::Color::Yellow);
+                else
+                    texto.setFillColor(sf::Color::White);
+
+                pGG->desenharTexto(texto);
+            }
+        }
+
+        // Desenha o menu de pausa
+        else if (tipoMenu == 2)
+        {
+            titulo.setString("JOGO PAUSADO");
+            titulo.setPosition({305.f, 100.f});
+
+            pGG->desenharTexto(titulo);
+
+            const string opcoes[4] = {
+                "Continuar jogo",
+                "Salvar jogo",
+                "Menu principal",
+                "Sair"
+            };
+
+            const float posicoes[][2] = {
+                {385.f, 250.f},
+                {410.f, 325.f},
+                {380.f, 400.f},
+                {470.f, 475.f}
+            };
+
+            for (int i = 0; i < 4; i++)
+            {
+                sf::Text texto(fonte);
+
+                texto.setString(opcoes[i]);
+                texto.setCharacterSize(35);
+                texto.setPosition({posicoes[i][0], posicoes[i][1]});
+
+                if (i == opcaoSelecionada)
+                    texto.setFillColor(sf::Color::Yellow);
+                else
+                    texto.setFillColor(sf::Color::White);
+
+                pGG->desenharTexto(texto);
+            }
+        }
+
+        // Desenha as telas de Game Over e Vitoria
+        else if (tipoMenu == 3 || tipoMenu == 4)
+        {
+            if (tipoMenu == 3)
+            {
+                titulo.setString("GAME OVER");
+                titulo.setFillColor(sf::Color::Red);
+                titulo.setPosition({345.f, 100.f});
+            }
+            else
+            {
+                titulo.setString("VITORIA!");
+                titulo.setFillColor(sf::Color::Green);
+                titulo.setPosition({390.f, 100.f});
+            }
+
+            pGG->desenharTexto(titulo);
+
+            // Pontuacao final
+            sf::Text pontuacao(fonte);
+
+            if (pJogo != NULL)
+            {
+                pontuacao.setString(
+                    "Pontuacao final: " +
+                    to_string(pJogo->getPontuacao())
+                );
+            }
+
+            pontuacao.setCharacterSize(30);
+            pontuacao.setFillColor(sf::Color::White);
+            pontuacao.setPosition({350.f, 200.f});
+
+            pGG->desenharTexto(pontuacao);
+
+            const string opcoes[3] = {
+                "Jogar novamente",
+                "Menu principal",
+                "Sair"
+            };
+
+            const float posicoes[][2] = {
+                {365.f, 325.f},
+                {380.f, 400.f},
+                {470.f, 475.f}
+            };
+
+            for (int i = 0; i < 3; i++)
+            {
+                sf::Text texto(fonte);
+
+                texto.setString(opcoes[i]);
+                texto.setCharacterSize(35);
+                texto.setPosition({posicoes[i][0], posicoes[i][1]});
+
+                if (i == opcaoSelecionada)
+                    texto.setFillColor(sf::Color::Yellow);
+                else
+                    texto.setFillColor(sf::Color::White);
+
+                pGG->desenharTexto(texto);
+            }
+        }
+
+            else if (tipoMenu == 6)
+            {
+                titulo.setString("RANKING");
+                titulo.setPosition({390.f, 100.f});
+                pGG->desenharTexto(titulo);
+                const multimap<int, string>& pontuacoes =
+                pJogo->getRanking().getPontuacoes();
+
+                int posicao = 1;
+                float altura = 170.f;
+
+                for (multimap<int, string>::const_reverse_iterator it =
+                pontuacoes.rbegin();
+                it != pontuacoes.rend() && posicao <= 10;
+                it++)
+                {
+                    sf::Text texto(fonte);
+
+                    texto.setString(
+                        to_string(posicao) + ". " +
+                        it->second + " - " +
+                        to_string(it->first) + " pontos"
+                    );
+
+                    texto.setCharacterSize(27);
+                    texto.setFillColor(sf::Color::White);
+                    texto.setPosition({300.f, altura});
+
+                    pGG->desenharTexto(texto);
+
+                    altura += 40.f;
+                    posicao++;
+                }
+
+                sf::Text voltar(fonte);
+
+                voltar.setString("ENTER - Voltar");
+                voltar.setCharacterSize(25);
+                voltar.setFillColor(sf::Color::Yellow);
+                voltar.setPosition({400.f, 600.f});
+
+                pGG->desenharTexto(voltar);
+            }
+
+            // Tela de entrada do nome
+            else if (tipoMenu == 5)
+            {
+                titulo.setString("NOVO JOGO");
+                titulo.setPosition({350.f, 150.f});
+
+                pGG->desenharTexto(titulo);
+
+                sf::Text instrucao(fonte);
+
+                instrucao.setString("Digite o nome do jogador ou da dupla:");
+                instrucao.setCharacterSize(30);
+                instrucao.setFillColor(sf::Color::White);
+                instrucao.setPosition({240.f, 300.f});
+
+                pGG->desenharTexto(instrucao);
+
+                sf::Text nome(fonte);
+
+                nome.setString(nomeJogador + "_");
+                nome.setCharacterSize(35);
+                nome.setFillColor(sf::Color::Yellow);
+                nome.setPosition({350.f, 370.f});
+
+                pGG->desenharTexto(nome);
+
+                sf::Text ajuda(fonte);
+
+                ajuda.setString("ENTER - Confirmar | BACKSPACE - Apagar | ESC - Voltar");
+                ajuda.setCharacterSize(20);
+                ajuda.setFillColor(sf::Color::White);
+                ajuda.setPosition({250.f, 470.f});
+
+                pGG->desenharTexto(ajuda);
+            }
+    }
+}
+
+void Menu::setJogo(Jogo* pJ)
+{
+    pJogo = pJ;
+}
+
+void Menu::setTipoMenu(int tipo)
+{
+    tipoMenu = tipo;
+    opcaoSelecionada = 0;
+}
+
+
+
+
+void Menu::desenharPlacar(int pontos, int vidas1, int vidas2, bool dupla)
+{
+    if (pGG != NULL)
+    {
+        sf::Text placar(fonte);
+        string texto = "Pontos: " + to_string(pontos) + " | P1: " + to_string(vidas1) + " vidas";
+        if (dupla)
+            texto += " | P2: " + to_string(vidas2) + " vidas";
+        placar.setString(texto);
+        placar.setCharacterSize(20);
+        placar.setFillColor(sf::Color::White);
+        placar.setPosition({10.f, 10.f});
+        pGG->desenharTexto(placar);
+    }
+}
+ 
+==================== Novelo.cpp ==================== 
+ 
+#include "Entidades.h"
+
+using namespace std;
+
+using namespace Entidades;
+
+Novelo::Novelo(float x, float y, float direcao) : Projetil(x, y)
+{
+    dano = 2;
+    velocidadeX = 0.7f * direcao;
+    velocidadeY = -1.5f;
+    gravidade = 0.01f;
+
+    definirTamanho(15.f, 15.f);
+    carregarTextura("assets/novelo.png");
+}
+
+Novelo::~Novelo()
+{
+}
+
+void Novelo::executar()
+{
+    if (ativo)
+    {
+        velocidadeY += gravidade;
+
+        moverFigura(velocidadeX, velocidadeY);
+    }
+}
+
+void Novelo::salvar()
+{
+    ofstream arquivo("projeteis.txt", ios::app);
+
+    if (arquivo.is_open())
+    {
+        arquivo << "Novelo" << " "
+                << getPosicao().x << " "
+                << getPosicao().y << " "
+                << velocidadeX << " "
+                << velocidadeY << endl;
+
+        arquivo.close();
+    }
+}
+
+bool Novelo::carregar(ifstream& arquivo)
+{
+    float posX, posY;
+    float velX, velY;
+
+    if (arquivo >> posX >> posY >> velX >> velY)
+    {
+        setPosicao(posX, posY);
+
+        velocidadeX = velX;
+        velocidadeY = velY;
+
+        return true;
+    }
+
+    return false;
+}
+
+
+ 
+==================== Obstaculo.cpp ==================== 
+ 
+#include "Obstaculos.h"
+
+using namespace Obstaculos;
+
+Obstaculo::Obstaculo(float x, float y) : Entidade(x, y), danoso(false), pJogadorColisao(NULL)
+{
+
+}
+
+Obstaculo::~Obstaculo(){
+
+}
+
+void Obstaculo::salvarDataBuffer(){
+
+}
+
+
+ 
+==================== Obst_dificil.cpp ==================== 
+ 
+#include "Obstaculos.h"
+#include <iostream>
+#include <stdlib.h>
+
+using namespace std;
+using namespace Obstaculos;
+
+Obst_Dificil::Obst_Dificil(float x, float y) : Obstaculo(x, y)
+{
+    danoso = true;
+    danosidade = 1;
+
+    definirTamanho(30.f, 10.f);
+    carregarTextura("assets/ratoeira.png");
+}
+
+
+Obst_Dificil::~Obst_Dificil(){
+
+}
+
+void Obst_Dificil::salvarDataBuffer(){
+
+}
+
+void Obst_Dificil::executar()
+{
+    // A danosidade representa o estado da ratoeira: 1 ativa, 0 desativada.
+    if (danoso)
+    {
+        danosidade = 1;
+    }
+    else
+    {
+        danosidade = 0;
+    }
+
+    if (pJogadorColisao != NULL && danosidade > 0)
+    {
+        pJogadorColisao->perderVida();
+        cout << "Vidas restantes: " << pJogadorColisao->getVidas() << endl;
+        danoso = false;
+        danosidade = 0;
+        definirCor(sf::Color(100, 100, 100));
+    }
+    pJogadorColisao = NULL;
+}
+
+void Obst_Dificil::obstaculizar(Jogador* p)
+{
+    pJogadorColisao = p;
+}
+
+void Obst_Dificil::salvar()
+{
+    ofstream arquivo("obstaculos.txt", ios::app);
+
+    if (arquivo.is_open())
+    {
+        arquivo << "Ratoeira" << " "
+                << getPosicao().x << " "
+                << getPosicao().y << " "
+                << danoso << endl;
+
+        arquivo.close();
+    }
+}
+
+bool Obst_Dificil::carregar(ifstream& arquivo)
+{
+    float posX, posY;
+    bool danosoSalvo;
+
+    if (arquivo >> posX >> posY >> danosoSalvo)
+    {
+        setPosicao(posX, posY);
+        danoso = danosoSalvo;
+
+        if (danoso)
+        {
+            danosidade = 1;
+        }
+        else
+        {
+            danosidade = 0;
+        }
+
+        if (!danoso)
+            definirCor(sf::Color(100, 100, 100));
+
+        return true;
+    }
+
+    return false;
+}
+
+ 
+==================== Obst_medio.cpp ==================== 
+ 
+#include "Obstaculos.h"
+#include <stdlib.h>
+
+using namespace std;
+using namespace Obstaculos;
+
+Obst_Medio::Obst_Medio(float x, float y) : Obstaculo(x, y)
+{
+    definirTamanho(70.f, 8.f);
+    carregarTextura("assets/lama.png");
+}
+
+Obst_Medio::~Obst_Medio(){
+
+}
+
+void Obst_Medio::executar()
+{
+    if (pJogadorColisao != NULL)
+        pJogadorColisao->diminuirVelocidade();
+    pJogadorColisao = NULL;
+}
+
+void Obst_Medio::salvar()
+{
+    ofstream arquivo("obstaculos.txt", ios::app);
+
+    if (arquivo.is_open())
+    {
+        arquivo << "Lama" << " "
+                << getPosicao().x << " "
+                << getPosicao().y << endl;
+
+        arquivo.close();
+    }
+}
+
+bool Obst_Medio::carregar(ifstream& arquivo)
+{
+    float posX, posY;
+
+    if (arquivo >> posX >> posY)
+    {
+        setPosicao(posX, posY);
+
+        return true;
+    }
+
+    return false;
+}
+
+void Obst_Medio::obstaculizar(Jogador* p)
+{
+    pJogadorColisao = p;
+}
+
+ 
+==================== Ovo.cpp ==================== 
+ 
+#include "Entidades.h"
+
+using namespace std;
+
+using namespace Entidades;
+
+Ovo::Ovo(float x, float y, float direcao) : Projetil(x, y)
+{
+    velocidadeX = 0.5f * direcao;
+
+    definirTamanho(20.f, 20.f);
+    carregarTextura("assets/ovo.png");
+}
+
+Ovo::~Ovo()
+{
+}
+
+void Ovo::executar()
+{
+    if (ativo)
+    {
+        moverFigura(velocidadeX, 0.f);
+    }
+}
+
+void Ovo::salvar()
+{
+    ofstream arquivo("projeteis.txt", ios::app);
+
+    if (arquivo.is_open())
+    {
+        arquivo << "Ovo" << " "
+                << getPosicao().x << " "
+                << getPosicao().y << " "
+                << velocidadeX << " "
+                << endl;
+
+        arquivo.close();
+    }
+}
+
+bool Ovo::carregar(ifstream& arquivo)
+{
+    float posX, posY;
+    float velX;
+
+    if (arquivo >> posX >> posY >> velX)
+    {
+        setPosicao(posX, posY);
+
+        velocidadeX = velX;
+
+        return true;
+    }
+
+    return false;
+}
+
+
+ 
+==================== Personagem.cpp ==================== 
+ 
+#include "Personagens.h"
+
+using namespace Personagens;
+
+Personagem::Personagem(float x, float y) : Entidade(x, y), num_vidas(3)
+{
+
+}
+
+Personagem::~Personagem(){
+
+}
+
+void Personagem::salvarDataBuffer(){
+
+}
+ 
+==================== Plataforma.cpp ==================== 
+ 
+#include "Obstaculos.h"
+#include <stdlib.h>
+#include <sstream>
+
+using namespace std;
+using namespace Obstaculos;
+
+Plataforma::Plataforma(int tipo) : altura(0), tipoTextura(tipo)
+{
+    selecionarTextura(tipo);
+}
+
+void Plataforma::selecionarTextura(int tipo)
+{
+    tipoTextura = tipo;
+    if (tipo == 1)
+        carregarTextura("assets/chao.png");
+    else if (tipo == 3)
+        carregarTextura("assets/plataforma_vertical.png");
+    else if (tipo == 4)
+        carregarTextura("assets/chao_fase2.png");
+    else if (tipo == 5)
+        carregarTextura("assets/plataforma_horizontal_fase2.png");
+    else if (tipo == 6)
+        carregarTextura("assets/plataforma_vertical_fase2.png");
+    else
+        carregarTextura("assets/plataforma_horizontal.png");
+}
+
+Plataforma::~Plataforma(){
+
+}
+
+void Plataforma::executar()
+{
+    if (pJogadorColisao != NULL && (tipoTextura == 2 || tipoTextura == 5))
+    {
+        if (rand() % 100000 == 0)
+            pJogadorColisao->perderVida();
+    }
+    pJogadorColisao = NULL;
+}
+
+
+void Plataforma::obstaculizar(Jogador* p)
+{
+    pJogadorColisao = p;
+    if (p != NULL)
+    {
+        sf::FloatRect jogador = p->getLimites();
+        sf::FloatRect plataforma = getLimites();
+
+        sf::Vector2f anterior = p->getPosicaoAnterior();
+
+        float esqJ = jogador.position.x;
+        float dirJ = esqJ + jogador.size.x;
+        float topoJ = jogador.position.y;
+        float baseJ = topoJ + jogador.size.y;
+
+        float esqP = plataforma.position.x;
+        float dirP = esqP + plataforma.size.x;
+        float topoP = plataforma.position.y;
+        float baseP = topoP + plataforma.size.y;
+
+        float esqAnterior = anterior.x;
+        float dirAnterior = anterior.x + jogador.size.x;
+        float topoAnterior = anterior.y;
+        float baseAnterior = anterior.y + jogador.size.y;
+
+        // Colisao por cima
+        if (baseAnterior <= topoP && baseJ >= topoP && p->getVelY() >= 0.f)
+        {
+            p->setPosicao(esqJ, topoP - jogador.size.y);
+            p->pararQueda();
+        }
+
+        // Colisao por baixo
+        else if (topoAnterior >= baseP && topoJ <= baseP && p->getVelY() < 0.f)
+        {
+            p->setPosicao(esqJ, baseP);
+            p->pararSubida();
+        }
+
+        // Colisao pela esquerda
+        else if (dirAnterior <= esqP && dirJ >= esqP)
+        {
+            p->setPosicao(esqP - jogador.size.x, topoJ);
+        }
+
+        // Colisao pela direita
+        else if (esqAnterior >= dirP && esqJ <= dirP)
+        {
+            p->setPosicao(dirP, topoJ);
+        }
+    }
+}
+
+void Plataforma::obstaculizar(Inimigo* p)
+{
+    if (p != NULL)
+    {
+        sf::FloatRect inimigo = p->getLimites();
+        sf::FloatRect plataforma = getLimites();
+
+        sf::Vector2f anterior = p->getPosicaoAnterior();
+
+        float esqI = inimigo.position.x;
+        float dirI = esqI + inimigo.size.x;
+        float topoI = inimigo.position.y;
+        float baseI = topoI + inimigo.size.y;
+
+        float esqP = plataforma.position.x;
+        float dirP = esqP + plataforma.size.x;
+        float topoP = plataforma.position.y;
+        float baseP = topoP + plataforma.size.y;
+
+        float esqAnterior = anterior.x;
+        float dirAnterior = anterior.x + inimigo.size.x;
+        float topoAnterior = anterior.y;
+        float baseAnterior = anterior.y + inimigo.size.y;
+
+        // Colisao por cima
+        if (baseAnterior <= topoP && baseI >= topoP &&
+            p->getVelocidadeY() >= 0.f)
+        {
+            p->setPosicao(esqI, topoP - inimigo.size.y);
+            p->pararQueda();
+        }
+
+        // Colisao por baixo
+        else if (topoAnterior >= baseP && topoI <= baseP &&
+                 p->getVelocidadeY() < 0.f)
+        {
+            p->setPosicao(esqI, baseP);
+            p->pararQueda();
+        }
+
+        // Colisao pela esquerda
+        else if (dirAnterior <= esqP && dirI >= esqP)
+        {
+            p->setPosicao(esqP - inimigo.size.x, topoI);
+            p->inverterDirecao();
+        }
+
+        // Colisao pela direita
+        else if (esqAnterior >= dirP && esqI <= dirP)
+        {
+            p->setPosicao(dirP, topoI);
+            p->inverterDirecao();
+        }
+    }
+}
+
+void Plataforma::salvar()
+{
+    ofstream arquivo("obstaculos.txt", ios::app);
+
+    if (arquivo.is_open())
+    {
+        arquivo << "Plataforma" << " "
+                << getPosicao().x << " "
+                << getPosicao().y << " "
+                << getTamanho().x << " "
+                << getTamanho().y << " "
+                << tipoTextura << endl;
+
+        arquivo.close();
+    }
+}
+
+bool Plataforma::carregar(ifstream& arquivo)
+{
+    float posX, posY, largura, altura;
+
+    if (arquivo >> posX >> posY >> largura >> altura)
+    {
+        int tipo = 2;
+        string restante;
+        getline(arquivo, restante);
+        istringstream leitura(restante);
+        if (!(leitura >> tipo))
+        {
+            tipo = 2;
+            if (largura >= 1000.f && posY >= 740.f)
+                tipo = 1;
+            else if (altura > largura)
+                tipo = 3;
+        }
+        selecionarTextura(tipo);
+        configurar(posX, posY, largura, altura);
+        return true;
+    }
+
+    return false;
+}
+
+void Plataforma::configurar(float x, float y, float largura, float altura)
+{
+    definirTamanho(largura, altura);
+    setPosicao(x, y);
+
+    this->altura = static_cast<int>(altura);
+    body.setTextureRect(sf::IntRect({0, 0}, {static_cast<int>(largura), static_cast<int>(altura)}));
+}
+
+ 
+==================== Projetil.cpp ==================== 
+ 
+#include "Entidades.h"
+using namespace Entidades;
+
+Projetil::Projetil(float x, float y) : Entidade(x, y)
+{
+    ativo = true;
+    dano = 1;
+}
+
+Projetil::~Projetil()
+{
+
+}
+
+bool Projetil::getAtivo() const
+{
+    return ativo;
+}
+
+void Projetil::desativar()
+{
+    ativo = false;
+}
+
+int Projetil::getDano() const
+{
+    return dano;
+}
+
+void Projetil::setDano(int quantidade)
+{
+    if (quantidade > 0)
+        dano = quantidade;
+}
+ 
+==================== Queijo.cpp ==================== 
+ 
+#include "Entidades.h"
+
+using namespace Entidades;
+using namespace std;
+
+Queijo::Queijo(float x, float y) : Entidade(x, y)
+{
+    definirTamanho(30.f, 30.f);
+    carregarTextura("assets/queijo.png");
+}
+
+Queijo::~Queijo()
+{
+}
+
+void Queijo::executar()
+{
+    if (relogioBrilho.getElapsedTime().asSeconds() < 0.5f)
+        definirCor(sf::Color::White);
+    else
+        definirCor(sf::Color(255, 235, 170));
+
+    if (relogioBrilho.getElapsedTime().asSeconds() >= 1.f)
+        relogioBrilho.restart();
+}
+
+void Queijo::salvar()
+{
+    ofstream arquivo("queijo.txt");
+    if (arquivo.is_open())
+        arquivo << getPosicao().x << " " << getPosicao().y << endl;
+}
+
+bool Queijo::carregar()
+{
+    ifstream arquivo("queijo.txt");
+    float posX, posY;
+    if (arquivo >> posX >> posY)
+    {
+        setPosicao(posX, posY);
+        return true;
+    }
+    return false;
+}
+ 
+==================== Ranking.cpp ==================== 
+ 
+#include "Ranking.h"
+#include <fstream>
+
+using namespace std;
+
+Ranking::Ranking()
+{
+    carregar();
+}
+
+Ranking::~Ranking(){
+
+}
+
+void Ranking::adicionarPontuacao(int pontos, const string& nome){
+    pontuacoes.insert(make_pair(pontos, nome));
+}
+
+void Ranking::salvar() const
+{
+    ofstream arquivo("ranking.txt");
+
+    if (arquivo.is_open())
+    {
+        for (multimap<int, string>::const_reverse_iterator it = pontuacoes.rbegin();
+             it != pontuacoes.rend(); it++)
+        {
+            arquivo << it->first << "|" << it->second << endl;
+        }
+        arquivo.close();
+    }
+}
+
+void Ranking::carregar()
+{
+    ifstream arquivo("ranking.txt");
+
+    if (arquivo.is_open())
+    {
+        pontuacoes.clear();
+        int pontos;
+        string nome;
+
+        while (arquivo >> pontos)
+        {
+            if (arquivo.peek() == '|')
+            {
+                arquivo.get();
+                getline(arquivo, nome);
+                pontuacoes.insert(make_pair(pontos, nome));
+            }
+        }
+        arquivo.close();
+    }
+}
+
+const multimap<int, string>& Ranking::getPontuacoes() const
+{
+    return pontuacoes;
+}
+

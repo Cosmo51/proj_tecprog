@@ -66,13 +66,12 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="Jogo.h" />
+		<Unit filename="Lama.cpp" />
 		<Unit filename="ListaEntidades.cpp" />
 		<Unit filename="Listas.h" />
 		<Unit filename="Menu.cpp" />
 		<Unit filename="Menu.h" />
 		<Unit filename="Novelo.cpp" />
-		<Unit filename="Obst_dificil.cpp" />
-		<Unit filename="Obst_medio.cpp" />
 		<Unit filename="Obstaculo.cpp" />
 		<Unit filename="Obstaculos.h" />
 		<Unit filename="Ovo.cpp" />
@@ -83,6 +82,7 @@
 		<Unit filename="Queijo.cpp" />
 		<Unit filename="Ranking.cpp" />
 		<Unit filename="Ranking.h" />
+		<Unit filename="Ratoeira.cpp" />
 		<Unit filename="main.cpp" />
 		<Extensions>
 			<lib_finder disable_auto="1" />

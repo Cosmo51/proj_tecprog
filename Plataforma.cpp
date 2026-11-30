@@ -1,5 +1,6 @@
 #include "Obstaculos.h"
 #include <stdlib.h>
+#include <sstream>
 
 using namespace std;
 using namespace Obstaculos;
@@ -14,16 +15,16 @@ void Plataforma::selecionarTextura(int tipo)
     tipoTextura = tipo;
     if (tipo == 1)
         carregarTextura("assets/chao.png");
-    else if (tipo == 2)
-        carregarTextura("assets/plataforma_horizontal.png");
     else if (tipo == 3)
         carregarTextura("assets/plataforma_vertical.png");
     else if (tipo == 4)
         carregarTextura("assets/chao_fase2.png");
     else if (tipo == 5)
         carregarTextura("assets/plataforma_horizontal_fase2.png");
-    else
+    else if (tipo == 6)
         carregarTextura("assets/plataforma_vertical_fase2.png");
+    else
+        carregarTextura("assets/plataforma_horizontal.png");
 }
 
 Plataforma::~Plataforma(){
@@ -170,10 +171,21 @@ void Plataforma::salvar()
 bool Plataforma::carregar(ifstream& arquivo)
 {
     float posX, posY, largura, altura;
-    int tipo;
 
-    if (arquivo >> posX >> posY >> largura >> altura >> tipo)
+    if (arquivo >> posX >> posY >> largura >> altura)
     {
+        int tipo = 2;
+        string restante;
+        getline(arquivo, restante);
+        istringstream leitura(restante);
+        if (!(leitura >> tipo))
+        {
+            tipo = 2;
+            if (largura >= 1000.f && posY >= 740.f)
+                tipo = 1;
+            else if (altura > largura)
+                tipo = 3;
+        }
         selecionarTextura(tipo);
         configurar(posX, posY, largura, altura);
         return true;

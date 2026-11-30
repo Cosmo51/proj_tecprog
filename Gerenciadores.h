@@ -56,28 +56,26 @@ private:
     Jogador* pJog1;
     Jogador* pJog2;
 
-    const bool verificarColisao(Entidade* pe1, Entidade* pe2) const;
-    void tratarColisoesJogsObstacs();
-    void tratarColisoesJogsInimgs();
-    void tratarColisoesJogsProjeteis();
-    void tratarColisoesProjeteisObstacs();
-    void tratarColisoesInimgsObstacs();
-    void tratarColisoesInimgsInimgs();
-    void tratarColisoesJogsJogs();
-
 public:
     Gerenciador_Colisoes();
     ~Gerenciador_Colisoes();
     void setJogador(Jogador* pJ);
     void setJogador2(Jogador* pJ);
-    bool verificarColisaoQueijo(Queijo* queijo);
+    const bool verificarColisao(Entidade* pe1, Entidade* pe2) const;
+    void tratarColisoesJogsObstacs();
+    void tratarColisoesJogsInimgs();
     void removerInimigosInativos(ListaEntidades& lista);
+    void tratarColisoesJogsProjeteis();
     void removerProjeteisInativos(ListaEntidades& lista);
+    void tratarColisoesProjeteisObstacs();
+    void tratarColisoesInimgsObstacs();
+    void tratarColisoesInimgsInimgs();
     void incluirInimigo(Inimigo* pi); // novamente ele não colocou tipo.
     void incluirObstaculo(Obstaculo* po); // novamente ele não colocou tipo.
     void incluirProjetil(Projetil* pj); // novamente ele não colocou tipo.
     void executar();
     void limpar();
+    void tratarColisoesJogsJogs();
 };
 
 }

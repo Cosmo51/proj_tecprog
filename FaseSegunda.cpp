@@ -29,10 +29,12 @@ void FaseSegunda::executar()
 
     criarProjeteis();
 
-    GC.executar();
+    GC.tratarColisoesInimgsObstacs();
+    GC.tratarColisoesInimgsInimgs();
+    GC.tratarColisoesJogsInimgs();
 
+    // Descarta os ponteiros dos gatos ANTES de apagar os objetos.
     vector<Gato*>::iterator it = gatos.begin();
-
     while (it != gatos.end())
     {
         if (*it == NULL || !(*it)->getAtivo())
@@ -42,6 +44,11 @@ void FaseSegunda::executar()
     }
 
     GC.removerInimigosInativos(lista_ents);
+
+    GC.tratarColisoesJogsObstacs();
+    GC.tratarColisoesJogsJogs();
+    GC.tratarColisoesProjeteisObstacs();
+    GC.tratarColisoesJogsProjeteis();
 
     if (chegouAoQueijo(queijo))
     {
@@ -54,7 +61,7 @@ void FaseSegunda::executar()
     lista_ents.desenhar();
 }
 
-void FaseSegunda::criarInimFaceis()
+void FaseSegunda::criarAranhas()
 {
     const float posicoes[][4] = {
         {165.f, 705.f, 0.f, 1000.f},
@@ -109,7 +116,7 @@ void FaseSegunda::criarInimFaceis()
     }
 }
 
-void FaseSegunda::criarChefoes()
+void FaseSegunda::criarGatos()
 {
     const float posicoes[][4] = {
         {385.f, 680.f, 0.f, 1000.f},
@@ -213,7 +220,7 @@ void FaseSegunda::criarPlataformas()
     }
 }
 
-void FaseSegunda::criarObstDificeis()
+void FaseSegunda::criarRatoeiras()
 {
     const float posicoes[][2] = {
         {175.f, 730.f},  // Obrigatoria
@@ -231,7 +238,7 @@ void FaseSegunda::criarObstDificeis()
         if (quantidadeRatoeiras < maxRatoeiras &&
             (i < 3 || rand() % 100 < 50))
         {
-            Obst_Dificil* ratoeira = new Obst_Dificil(posicoes[i][0], posicoes[i][1]);
+            Ratoeira* ratoeira = new Ratoeira(posicoes[i][0], posicoes[i][1]);
 
             lista_ents.incluir(ratoeira);
             GC.incluirObstaculo(ratoeira);
@@ -282,14 +289,14 @@ void FaseSegunda::criarNovelo()
 
 void FaseSegunda::criarInimgos()
 {
-    criarChefoes();
-    criarInimFaceis();
+    criarGatos();
+    criarAranhas();
 }
 
 void FaseSegunda::criarObstaculo()
 {
     criarPlataformas();
-    criarObstDificeis();
+    criarRatoeiras();
 }
 
 void FaseSegunda::setJogador(Jogador* pJ)

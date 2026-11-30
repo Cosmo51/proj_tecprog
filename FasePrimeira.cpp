@@ -29,10 +29,12 @@ void FasePrimeira::executar()
 
     criarProjeteis();
 
-    GC.executar();
+    GC.tratarColisoesInimgsObstacs();
+    GC.tratarColisoesInimgsInimgs();
+    GC.tratarColisoesJogsInimgs();
 
+    // Descarta os ponteiros das galinhas ANTES de apagar os objetos.
     vector<Galinha*>::iterator it = galinhas.begin();
-
     while (it != galinhas.end())
     {
         if (*it == NULL || !(*it)->getAtivo())
@@ -42,6 +44,11 @@ void FasePrimeira::executar()
     }
 
     GC.removerInimigosInativos(lista_ents);
+
+    GC.tratarColisoesJogsObstacs();
+    GC.tratarColisoesJogsJogs();
+    GC.tratarColisoesProjeteisObstacs();
+    GC.tratarColisoesJogsProjeteis();
 
     if (chegouAoQueijo(queijo))
     {
@@ -54,7 +61,7 @@ void FasePrimeira::executar()
     lista_ents.desenhar();
 }
 
-void FasePrimeira::criarInimFaceis()
+void FasePrimeira::criarAranhas()
 {
     const float posicoes[][4] = {
         {435.f, 445.f, 380.f, 530.f},
@@ -115,7 +122,7 @@ void FasePrimeira::criarInimFaceis()
     }
 }
 
-void FasePrimeira::criarInimMedios()
+void FasePrimeira::criarGalinhas()
 {
     const float posicoes[][4] = {
         {175.f, 411.f, 60.f, 230.f},
@@ -140,7 +147,7 @@ void FasePrimeira::criarInimMedios()
     }
 }
 
-void FasePrimeira::criarObstMedios()
+void FasePrimeira::criarLama()
 {
     const float posicoes[][2] = {
         {90.f, 732.f},
@@ -158,7 +165,7 @@ void FasePrimeira::criarObstMedios()
         if (quantidadeLamas < maxLamas &&
             (i < 3 || rand() % 100 < 50))
         {
-            Obst_Medio* lama = new Obst_Medio(posicoes[i][0], posicoes[i][1]);
+            Lama* lama = new Lama(posicoes[i][0], posicoes[i][1]);
 
             lista_ents.incluir(lama);
             GC.incluirObstaculo(lama);
@@ -235,14 +242,14 @@ void FasePrimeira::criarPlataformas()
 
 void FasePrimeira::criarInimgos()
 {
-    criarInimMedios();
-    criarInimFaceis();
+    criarGalinhas();
+    criarAranhas();
 }
 
 void FasePrimeira::criarObstaculo()
 {
     criarPlataformas();
-    criarObstMedios();
+    criarLama();
 }
 
 void FasePrimeira::setJogador(Jogador* pJ)
