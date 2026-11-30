@@ -10,7 +10,11 @@ namespace Entidades{
     protected:
         float x;
         float y;
-        //ostream buffer;
+        float velocidadeX;
+        float velocidadeY;
+        float gravidade;
+
+        void flutuar();
 
     public:
         Entidade(float x = 0.f, float y = 0.f);
@@ -45,9 +49,7 @@ namespace Entidades{
     class Ovo : public Projetil
     {
     private:
-        float velocidadeX;
-        float velocidadeY;
-        float gravidade;
+        float impulsoHorizontal;
 
     public:
         Ovo(float x = 0.f, float y = 0.f, float direcao = 1.f);
@@ -56,15 +58,12 @@ namespace Entidades{
         void executar();
         void salvar();
         bool carregar(std::ifstream& arquivo);
-        void flutuar();
     };
 
     class Novelo : public Projetil
     {
     private:
-        float velocidadeX;
-        float velocidadeY;
-        float gravidade;
+        float impulsoInicial;
 
     public:
         Novelo(float x = 0.f, float y = 0.f, float direcao = 1.f);
@@ -79,6 +78,7 @@ namespace Entidades{
     {
     private:
         sf::Clock relogioBrilho;
+
     public:
         Queijo(float x = 0.f, float y = 0.f);
         ~Queijo();

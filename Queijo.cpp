@@ -15,6 +15,9 @@ Queijo::~Queijo()
 
 void Queijo::executar()
 {
+    velocidadeY += gravidade;
+    flutuar();
+
     if (relogioBrilho.getElapsedTime().asSeconds() < 0.5f)
         definirCor(sf::Color::White);
     else

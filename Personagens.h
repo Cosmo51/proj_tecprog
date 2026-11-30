@@ -32,8 +32,6 @@ class Jogador : public Personagem
 
 private:
     int numeroJogador;
-    float velX;
-    float velY;
     bool noChao;
     void inicializa();
     sf::Vector2f posicaoAnterior;
@@ -80,7 +78,6 @@ class Inimigo : public Personagem
 protected:
     int nivel_maldade;
     short int forca;
-    float velocidadeY;
     sf::Vector2f posicaoAnterior;
     bool ativo;
     float limiteEsquerdo;
@@ -111,7 +108,6 @@ class Aranha : public Inimigo
 {
 private:
     float raio;
-    float velocidadeX;
 
 public:
     Aranha(float x = 355.f, float y = 290.f);
@@ -130,7 +126,6 @@ class Galinha : public Inimigo
 
 private:
     int tamanho;
-    float velocidadeX;
     Jogador* pJogador;
     sf::Clock relogioDisparo;
 
@@ -151,7 +146,6 @@ public:
 class Gato : public Inimigo
 {
 private:
-    float velocidadeX;
     Jogador* pJogador;
     sf::Clock relogioDisparo;
 

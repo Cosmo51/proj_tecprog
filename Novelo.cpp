@@ -8,9 +8,8 @@ Novelo::Novelo(float x, float y, float direcao) : Projetil(x, y)
 {
     dano = 2;
     velocidadeX = 0.7f * direcao;
-    velocidadeY = -1.5f;
-    gravidade = 0.01f;
-
+    impulsoInicial = -1.5f;
+    velocidadeY = impulsoInicial;
     definirTamanho(15.f, 15.f);
     carregarTextura("assets/novelo.png");
 }
@@ -48,14 +47,14 @@ void Novelo::salvar()
 bool Novelo::carregar(ifstream& arquivo)
 {
     float posX, posY;
-    float velX, velY;
+    float velocidadeXSalva, velocidadeYSalva;
 
-    if (arquivo >> posX >> posY >> velX >> velY)
+    if (arquivo >> posX >> posY >> velocidadeXSalva >> velocidadeYSalva)
     {
         setPosicao(posX, posY);
 
-        velocidadeX = velX;
-        velocidadeY = velY;
+        velocidadeX = velocidadeXSalva;
+        velocidadeY = velocidadeYSalva;
 
         return true;
     }

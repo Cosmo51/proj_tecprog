@@ -25,6 +25,9 @@ void Ratoeira::salvarDataBuffer(){
 
 void Ratoeira::executar()
 {
+    velocidadeY += gravidade;
+    flutuar();
+
     // A danosidade representa o estado da ratoeira: 1 ativa, 0 desativada.
     if (danoso)
     {

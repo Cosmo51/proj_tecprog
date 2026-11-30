@@ -6,9 +6,9 @@ using namespace Entidades;
 
 Ovo::Ovo(float x, float y, float direcao) : Projetil(x, y)
 {
-    velocidadeX = 0.5f * direcao;
+    impulsoHorizontal = 0.5f;
+    velocidadeX = impulsoHorizontal * direcao;
     velocidadeY = 0.f;
-    gravidade = 0.01f;
     definirTamanho(20.f, 20.f);
     carregarTextura("assets/ovo.png");
 }
@@ -48,23 +48,17 @@ void Ovo::salvar()
 bool Ovo::carregar(ifstream& arquivo)
 {
     float posX, posY;
-    float velX;
+    float velocidadeXSalva;
 
-    if (arquivo >> posX >> posY >> velX)
+    if (arquivo >> posX >> posY >> velocidadeXSalva)
     {
         setPosicao(posX, posY);
 
-        velocidadeX = velX;
+        velocidadeX = velocidadeXSalva;
 
         return true;
     }
 
     return false;
 }
-
-void Ovo::flutuar()
-{
-    velocidadeY = 0;
-}
-
 

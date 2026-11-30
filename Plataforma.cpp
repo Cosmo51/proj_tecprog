@@ -8,9 +8,6 @@ Plataforma::Plataforma(int tipo) : altura(0), tipoTextura(tipo)
 {
     selecionarTextura(tipo);
 
-    velocidadeX = 0.f;
-    velocidadeY = 0.f;
-    gravidade = 0.01f;
 }
 
 void Plataforma::selecionarTextura(int tipo)
@@ -200,9 +197,3 @@ void Plataforma::configurar(float x, float y, float largura, float altura)
     this->altura = static_cast<int>(altura);
     body.setTextureRect(sf::IntRect({0, 0}, {static_cast<int>(largura), static_cast<int>(altura)}));
 }
-
-void Plataforma::flutuar()
-{
-    velocidadeY = 0;
-}
-

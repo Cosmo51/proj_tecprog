@@ -106,7 +106,7 @@ void Jogador::salvar()
         arquivo << num_vidas << endl;
         arquivo << pontos << endl;
 
-        arquivo << velX << " " << velY << endl;
+        arquivo << velocidadeX << " " << velocidadeY << endl;
         arquivo << noChao << endl;
 
         arquivo.close();
@@ -119,8 +119,8 @@ void Jogador::salvar()
 
 void Jogador::inicializa()
 {
-    velX = 0.5f;
-    velY = 0.f;
+    velocidadeX = 0.5f;
+    velocidadeY = 0.f;
     noChao = false;
     impulsoX = 0.f;
     invulneravel = false;
@@ -146,8 +146,6 @@ void Jogador::mover()
         salto = sf::Keyboard::Key::Up;
     }
 
-    float gravidade = 0.01f;
-
     posicaoAnterior = getPosicao();
 
     if (invulneravel &&
@@ -161,8 +159,8 @@ void Jogador::mover()
         pular();
     }
 
-    velY += gravidade;
-    moverFigura(0.f, velY);
+    velocidadeY += gravidade;
+    moverFigura(0.f, velocidadeY);
 
     // Durante os primeiros 0.2 segundos, aplica o knockback
     if (invulneravel &&
@@ -174,12 +172,12 @@ void Jogador::mover()
     {
         if (teclaPressionada(esquerda))
         {
-            moverFigura(-velX, 0.f);
+            moverFigura(-velocidadeX, 0.f);
         }
 
         if (teclaPressionada(direita))
         {
-            moverFigura(velX, 0.f);
+            moverFigura(velocidadeX, 0.f);
         }
     }
 
@@ -198,23 +196,23 @@ void Jogador::mover()
 
 void Jogador::pararQueda()
 {
-    velY = 0.f;
+    velocidadeY = 0.f;
     noChao = true;
 }
 
 float Jogador::getVelY() const
 {
-    return velY;
+    return velocidadeY;
 }
 
 void Jogador::pular()
 {
     if(noChao)
     {
-        if(velX == 0.25f)
-            velY = -0.6f;
+        if(velocidadeX == 0.25f)
+            velocidadeY = -0.6f;
         else
-            velY = -1.8f;
+            velocidadeY = -1.8f;
 
         noChao = false;
     }
@@ -227,18 +225,18 @@ sf::Vector2f Jogador::getPosicaoAnterior() const
 
 void Jogador::pararSubida()
 {
-    velY = 0.f;
+    velocidadeY = 0.f;
     noChao = false;
 }
 
 void Jogador::diminuirVelocidade()
 {
-    velX = 0.25f;
+    velocidadeX = 0.25f;
 }
 
 void Jogador::restaurarVelocidade()
 {
-    velX = 0.5f;
+    velocidadeX = 0.5f;
 }
 
 void Jogador::perderVida()
@@ -261,7 +259,7 @@ void Jogador::receberDanoContato(float direcao, int dano)
         cout << "Vidas restantes: " << getVidas() << endl;
 
         impulsoX = 1.5f * direcao;
-        velY = -0.9f;
+        velocidadeY = -0.9f;
         noChao = false;
 
         invulneravel = true;
@@ -271,7 +269,7 @@ void Jogador::receberDanoContato(float direcao, int dano)
 
 void Jogador::impulsionar()
 {
-    velY = -1.0f;
+    velocidadeY = -1.0f;
     noChao = false;
 }
 
@@ -292,8 +290,8 @@ void Jogador::prepararNovaFase()
         setPosicao(60.f, 695.f);
     posicaoAnterior = getPosicao();
 
-    velX = 0.5f;
-    velY = 0.f;
+    velocidadeX = 0.5f;
+    velocidadeY = 0.f;
     impulsoX = 0.f;
 
     noChao = false;
@@ -333,13 +331,13 @@ bool Jogador::carregar()
 
     float posX, posY;
     int vidasSalvas, pontosSalvos;
-    float velXSalva, velYSalva;
+    float velocidadeXSalva, velocidadeYSalva;
     bool noChaoSalvo;
 
     if (!(arquivo >> posX >> posY
                   >> vidasSalvas
                   >> pontosSalvos
-                  >> velXSalva >> velYSalva
+                  >> velocidadeXSalva >> velocidadeYSalva
                   >> noChaoSalvo))
     {
         return false;
@@ -351,8 +349,8 @@ bool Jogador::carregar()
     num_vidas = vidasSalvas;
     pontos = pontosSalvos;
 
-    velX = velXSalva;
-    velY = velYSalva;
+    velocidadeX = velocidadeXSalva;
+    velocidadeY = velocidadeYSalva;
 
     noChao = noChaoSalvo;
 

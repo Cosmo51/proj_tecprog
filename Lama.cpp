@@ -16,6 +16,9 @@ Lama::~Lama(){
 
 void Lama::executar()
 {
+    velocidadeY += gravidade;
+    flutuar();
+
     if (pJogadorColisao != NULL)
         pJogadorColisao->diminuirVelocidade();
     pJogadorColisao = NULL;

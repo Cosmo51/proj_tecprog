@@ -11,8 +11,6 @@ Gato::Gato(float x, float y) : Inimigo(x, y), pJogador(NULL)
 
     nivel_maldade = 3;
     velocidadeX = 0.12f * nivel_maldade;
-    velocidadeY = 0.f;
-
     forca = 2;
 }
 
@@ -28,8 +26,6 @@ void Gato::executar()
 void Gato::mover()
 {
     posicaoAnterior = getPosicao();
-
-    float gravidade = 0.01f;
 
     velocidadeY += gravidade;
 
@@ -99,12 +95,12 @@ void Gato::salvar()
 bool Gato::carregar(ifstream& arquivo)
 {
     float posX, posY;
-    float velX, velY;
+    float velocidadeXSalva, velocidadeYSalva;
     float esquerda, direita;
     short int forcaSalva;
 
     if (arquivo >> posX >> posY
-                >> velX >> velY
+                >> velocidadeXSalva >> velocidadeYSalva
                 >> esquerda >> direita
                 >> forcaSalva)
     {
@@ -112,8 +108,8 @@ bool Gato::carregar(ifstream& arquivo)
 
         posicaoAnterior = getPosicao();
 
-        velocidadeX = velX;
-        velocidadeY = velY;
+        velocidadeX = velocidadeXSalva;
+        velocidadeY = velocidadeYSalva;
 
         configurarPatrulha(esquerda, direita);
 

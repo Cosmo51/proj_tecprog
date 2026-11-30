@@ -12,8 +12,6 @@ Aranha::Aranha(float x, float y) : Inimigo(x, y){
     carregarTextura("assets/aranha.png");
     nivel_maldade = 2;
     velocidadeX = -0.1f * nivel_maldade;
-    velocidadeY = 0.f;
-
 }
 
 Aranha::~Aranha(){
@@ -68,19 +66,19 @@ void Aranha::salvar()
 bool Aranha::carregar(ifstream& arquivo)
 {
     float posX, posY;
-    float velX, velY;
+    float velocidadeXSalva, velocidadeYSalva;
     float esquerda, direita;
 
     if (arquivo >> posX >> posY
-                >> velX >> velY
+                >> velocidadeXSalva >> velocidadeYSalva
                 >> esquerda >> direita)
     {
         setPosicao(posX, posY);
 
         posicaoAnterior = getPosicao();
 
-        velocidadeX = velX;
-        velocidadeY = velY;
+        velocidadeX = velocidadeXSalva;
+        velocidadeY = velocidadeYSalva;
 
         configurarPatrulha(esquerda, direita);
 
@@ -93,8 +91,6 @@ bool Aranha::carregar(ifstream& arquivo)
 void Aranha::mover()
 {
     posicaoAnterior = getPosicao();
-
-    float gravidade = 0.01f;
 
     velocidadeY += gravidade;
     moverFigura(0.f, velocidadeY);
