@@ -5,6 +5,14 @@
 using namespace std;
 using namespace Gerenciadores;
 
+/*Todos os metodos aqui presentes demonstram o uso de funcoes da biblioteca SFML,
+esta classe foi criada com o intuito de padronizar o codigo para permitir
+futuras alteracoes na biblioteca grafica. Ainda assim, existem usos minimos de metodos */
+
+/*inicializa a janela do jogo, a resolucao
+escolhida depois de varios teste foi 1000x750,
+alem disso o ponteiro pGG e corretamente
+relacionado a esta classe atraves do setGG.*/
 Gerenciador_Grafico::Gerenciador_Grafico() :
     janela(sf::VideoMode({1000, 750}), "Jogo")
 {
@@ -131,4 +139,9 @@ bool Gerenciador_Grafico::obterCaractereDigitado(char32_t& caractere)
     caracteresDigitados.pop();
 
     return true;
+}
+
+void Gerenciador_Grafico::definirRetanguloTextura(sf::RectangleShape& figura, int largura, int altura)
+{
+    figura.setTextureRect(sf::IntRect({0, 0}, {largura, altura}));
 }

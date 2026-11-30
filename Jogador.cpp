@@ -319,49 +319,46 @@ void Jogador::reiniciar()
 bool Jogador::carregar()
 {
     const char* caminho = "jogador.txt";
+
     if (numeroJogador == 2)
         caminho = "jogador2.txt";
+
     ifstream arquivo(caminho);
 
-    if (!arquivo.is_open())
+    if (arquivo.is_open())
     {
-        cout << "Erro ao carregar jogador!" << endl;
-        return false;
+        float posX, posY;
+        int vidasSalvas, pontosSalvos;
+        float velocidadeXSalva, velocidadeYSalva;
+        bool noChaoSalvo;
+
+        if (arquivo >> posX >> posY
+                    >> vidasSalvas
+                    >> pontosSalvos
+                    >> velocidadeXSalva >> velocidadeYSalva
+                    >> noChaoSalvo)
+        {
+            setPosicao(posX, posY);
+            posicaoAnterior = getPosicao();
+
+            num_vidas = vidasSalvas;
+            pontos = pontosSalvos;
+
+            velocidadeX = velocidadeXSalva;
+            velocidadeY = velocidadeYSalva;
+
+            noChao = noChaoSalvo;
+
+            impulsoX = 0.f;
+            invulneravel = false;
+
+            relogioDano.restart();
+
+            return true;
+        }
     }
 
-    float posX, posY;
-    int vidasSalvas, pontosSalvos;
-    float velocidadeXSalva, velocidadeYSalva;
-    bool noChaoSalvo;
-
-    if (!(arquivo >> posX >> posY
-                  >> vidasSalvas
-                  >> pontosSalvos
-                  >> velocidadeXSalva >> velocidadeYSalva
-                  >> noChaoSalvo))
-    {
-        return false;
-    }
-
-    setPosicao(posX, posY);
-    posicaoAnterior = getPosicao();
-
-    num_vidas = vidasSalvas;
-    pontos = pontosSalvos;
-
-    velocidadeX = velocidadeXSalva;
-    velocidadeY = velocidadeYSalva;
-
-    noChao = noChaoSalvo;
-
-    impulsoX = 0.f;
-    invulneravel = false;
-
-    relogioDano.restart();
-
-    arquivo.close();
-
-    return true;
+    return false;
 }
 
 void Jogador::operator--()

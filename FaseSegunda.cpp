@@ -6,7 +6,7 @@ using namespace std;
 
 using namespace Fases;
 
-FaseSegunda::FaseSegunda() : venceu(false), maxGatos(6), maxPlataformas(16), maxAranhas(5), maxRatoeiras(5)
+FaseSegunda::FaseSegunda() : queijo(NULL), venceu(false), maxGatos(6), maxPlataformas(16), maxAranhas(5), maxRatoeiras(5)
 {
 
    caminhoCenario = "assets/fundo_fase2.png";
@@ -152,9 +152,7 @@ void FaseSegunda::criarChefoes()
 void FaseSegunda::criarPlataformas()
 {
     // Chao obrigatorio
-    Plataforma* chao = new Plataforma(4);
-
-    chao->configurar(0.f, 740.f, 1000.f, 10.f);
+    Plataforma* chao = new Plataforma(0.f, 740.f, 1000.f, 10.f, 4);
 
     lista_ents.incluir(chao);
     GC.incluirObstaculo(chao);
@@ -176,10 +174,8 @@ void FaseSegunda::criarPlataformas()
 
     for (int i = 0; i < 12; i++)
     {
-        Plataforma* p = new Plataforma(posicoes[i][3] > posicoes[i][2] ? 6 : 5);
-
-        p->configurar(posicoes[i][0], posicoes[i][1],
-                     posicoes[i][2], posicoes[i][3]);
+        Plataforma* p = new Plataforma(posicoes[i][0], posicoes[i][1],
+                                     posicoes[i][2], posicoes[i][3], posicoes[i][3] > posicoes[i][2] ? 6 : 5);
 
         lista_ents.incluir(p);
         GC.incluirObstaculo(p);
@@ -200,10 +196,8 @@ void FaseSegunda::criarPlataformas()
         if (quantidadePlataformas < maxPlataformas &&
             rand() % 100 < 50)
         {
-            Plataforma* p = new Plataforma(6);
-
-            p->configurar(opcionais[i][0], opcionais[i][1],
-                         opcionais[i][2], opcionais[i][3]);
+            Plataforma* p = new Plataforma(opcionais[i][0], opcionais[i][1],
+                                     opcionais[i][2], opcionais[i][3], 6);
 
             lista_ents.incluir(p);
             GC.incluirObstaculo(p);
@@ -324,6 +318,7 @@ void FaseSegunda::reiniciar()
     gatos.clear();
     GC.limpar();
     lista_ents.limpar();
+    queijo = NULL;
 
     venceu = false;
 
@@ -340,58 +335,58 @@ bool FaseSegunda::carregar()
 {
     ifstream arquivo("inimigos.txt");
 
-    if (!arquivo.is_open())
-        return false;
-
-    gatos.clear();
-    GC.limpar();
-    lista_ents.limpar();
-
-    venceu = false;
-
-    if (!carregarObstaculos())
+    if (arquivo.is_open())
     {
-        reiniciar();
-        return false;
-    }
+        gatos.clear();
+        GC.limpar();
+        lista_ents.limpar();
+        queijo = NULL;
 
-    string tipo;
+        venceu = false;
 
-    while (arquivo >> tipo)
-    {
-        Inimigo* inimigo = NULL;
-
-        if (tipo == "Aranha")
-            inimigo = new Aranha();
-        else if (tipo == "Gato")
-            inimigo = new Gato();
-
-        if (inimigo == NULL || !inimigo->carregar(arquivo))
+        if (carregarObstaculos())
         {
-            delete inimigo;
-            reiniciar();
-            return false;
+            string tipo;
+
+            while (arquivo >> tipo)
+            {
+                Inimigo* inimigo = NULL;
+
+                if (tipo == "Aranha")
+                    inimigo = new Aranha();
+                else if (tipo == "Gato")
+                    inimigo = new Gato();
+
+                if (inimigo != NULL && inimigo->carregar(arquivo))
+                {
+                    if (tipo == "Gato")
+                    gatos.push_back(static_cast<Gato*>(inimigo));
+
+                    lista_ents.incluir(inimigo);
+                    GC.incluirInimigo(inimigo);
+                }
+                else
+                {
+                    delete inimigo;
+                    inimigo = NULL;
+                    reiniciar();
+                    return false;
+                }
+            }
+
+            queijo = new Queijo();
+            lista_ents.incluir(queijo);
+
+            if (carregarProjeteis() && queijo->carregar())
+            {
+                setJogador(pJogador);
+
+                return true;
+            }
         }
 
-        if (tipo == "Gato")
-            gatos.push_back(static_cast<Gato*>(inimigo));
-
-        lista_ents.incluir(inimigo);
-        GC.incluirInimigo(inimigo);
-    }
-
-    arquivo.close();
-
-    queijo = new Queijo();
-    lista_ents.incluir(queijo);
-
-    if (!carregarProjeteis() || !queijo->carregar())
-    {
         reiniciar();
-        return false;
     }
 
-    setJogador(pJogador);
-
-    return true;
+    return false;
 }

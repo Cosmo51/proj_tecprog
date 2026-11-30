@@ -4,12 +4,18 @@
 #include <stdlib.h>
 using namespace Entidades;
 
+/*Implementacao da lista template no proprio .h,
+pois o compilador precisa enxergar toda a definicao*/
 namespace Listas
 {
 
 template<class TL>
 class Lista
 {
+    /*uso da classe aninhada elemento, para permitir
+    a presenca de um objeto em mais de uma lista.
+    Como so existe a ListaEntidades, a classe elemento
+    foi utilizada por possuir o pProx*/
     template<class TE>
     class Elemento
     {
@@ -45,19 +51,20 @@ public:
     void salvar();
 };
 
-// Implementacao da classe Elemento
-
+// Implementacao da classe Elemento.
 template<class TL>
 template<class TE>
 Lista<TL>::Elemento<TE>::Elemento():
     pProx(NULL), pinfo(NULL)
 {
+
 }
 
 template<class TL>
 template<class TE>
 Lista<TL>::Elemento<TE>::~Elemento()
 {
+
 }
 
 template<class TL>
@@ -89,8 +96,7 @@ TE* Lista<TL>::Elemento<TE>::getInfo() const
     return pinfo;
 }
 
-// Implementacao da classe Lista
-
+// Implementacao da classe Lista.
 template<class TL>
 Lista<TL>::Lista():
 pPrimeiro(NULL), pUltimo(NULL)
@@ -106,23 +112,23 @@ Lista<TL>::~Lista()
 template<class TL>
 void Lista<TL>::incluir(TL* p)
 {
-    if (p == NULL)
-        return;
-
-    Elemento<TL>* novo = new Elemento<TL>;
-
-    novo->incluir(p);
-
-    if (pPrimeiro == NULL)
+    if (p != NULL)
     {
-        pPrimeiro = novo;
-    }
-    else
-    {
-        pUltimo->setProx(novo);
-    }
+        Elemento<TL>* novo = new Elemento<TL>;
 
-    pUltimo = novo;
+        novo->incluir(p);
+
+        if (pPrimeiro == NULL)
+        {
+            pPrimeiro = novo;
+        }
+        else
+        {
+            pUltimo->setProx(novo);
+        }
+
+        pUltimo = novo;
+    }
 }
 
 template<class TL>
@@ -173,39 +179,38 @@ void Lista<TL>::remover(TL* p)
     }
 }
 
+/*sobrecarga do metodo remover,
+para permitir a remocao pela posicao.*/
 template<class TL>
 void Lista<TL>::remover(int pos)
 {
-    if (pos < 0)
-        return;
-
-    Elemento<TL>* atual = pPrimeiro;
-    Elemento<TL>* anterior = NULL;
-
-    int indice = 0;
-
-    while (atual != NULL && indice < pos)
+    if (pos >= 0)
     {
-        anterior = atual;
-        atual = atual->getProximo();
-        indice++;
+        Elemento<TL>* atual = pPrimeiro;
+        Elemento<TL>* anterior = NULL;
+        int indice = 0;
+
+        while (atual != NULL && indice < pos)
+        {
+            anterior = atual;
+            atual = atual->getProximo();
+            indice++;
+        }
+
+        if (atual != NULL)
+        {
+            if (anterior == NULL)
+                pPrimeiro = atual->getProximo();
+            else
+                anterior->setProx(atual->getProximo());
+
+            if (atual == pUltimo)
+                pUltimo = anterior;
+
+            delete atual->getInfo();
+            delete atual;
+        }
     }
-
-    if (atual == NULL)
-        return;
-
-    Elemento<TL>* proximo = atual->getProximo();
-
-    if (anterior == NULL)
-        pPrimeiro = proximo;
-    else
-        anterior->setProx(proximo);
-
-    if (atual == pUltimo)
-        pUltimo = anterior;
-
-    delete atual->getInfo();
-    delete atual;
 }
 
 template<class TL>
@@ -256,8 +261,7 @@ void Lista<TL>::salvar()
     }
 }
 
-// Classe que gerencia a lista de entidades
-
+// Classe que gerencia a lista de entidades.
 class ListaEntidades
 {
 private:

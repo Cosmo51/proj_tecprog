@@ -6,7 +6,7 @@ using namespace std;
 
 using namespace Fases;
 
-FasePrimeira::FasePrimeira() : venceu(false), maxAranhas(5), maxGalinhas(5), maxLamas(5), maxPlataformas(10)
+FasePrimeira::FasePrimeira() : queijo(NULL), venceu(false), maxAranhas(5), maxGalinhas(5), maxLamas(5), maxPlataformas(10)
 {
     caminhoCenario = "assets/fundo_fase1.png";
     criarCenario();
@@ -171,9 +171,7 @@ void FasePrimeira::criarObstMedios()
 void FasePrimeira::criarPlataformas()
 {
     // Chao obrigatorio
-    Plataforma* chao = new Plataforma(1);
-
-    chao->configurar(0.f, 740.f, 1000.f, 10.f);
+    Plataforma* chao = new Plataforma(0.f, 740.f, 1000.f, 10.f, 1);
 
     lista_ents.incluir(chao);
     GC.incluirObstaculo(chao);
@@ -189,19 +187,15 @@ void FasePrimeira::criarPlataformas()
 
     for (int i = 0; i < 6; i++)
     {
-        Plataforma* p = new Plataforma(2);
-
-        p->configurar(posicoes[i][0], posicoes[i][1],
-                     posicoes[i][2], posicoes[i][3]);
+        Plataforma* p = new Plataforma(posicoes[i][0], posicoes[i][1],
+                                     posicoes[i][2], posicoes[i][3], 2);
 
         lista_ents.incluir(p);
         GC.incluirObstaculo(p);
     }
 
     // Parede vertical obrigatoria no chao
-    Plataforma* parede = new Plataforma(3);
-
-    parede->configurar(465.f, 610.f, 10.f, 130.f);
+    Plataforma* parede = new Plataforma(465.f, 610.f, 10.f, 130.f, 3);
 
     lista_ents.incluir(parede);
     GC.incluirObstaculo(parede);
@@ -220,10 +214,8 @@ void FasePrimeira::criarPlataformas()
         if (quantidadePlataformas < maxPlataformas &&
             rand() % 100 < 50)
         {
-            Plataforma* p = new Plataforma(3);
-
-            p->configurar(opcionais[i][0], opcionais[i][1],
-                         opcionais[i][2], opcionais[i][3]);
+            Plataforma* p = new Plataforma(opcionais[i][0], opcionais[i][1],
+                                     opcionais[i][2], opcionais[i][3], 3);
 
             lista_ents.incluir(p);
             GC.incluirObstaculo(p);
@@ -314,6 +306,7 @@ void FasePrimeira::reiniciar()
     galinhas.clear();
     GC.limpar();
     lista_ents.limpar();
+    queijo = NULL;
 
     venceu = false;
 
@@ -330,58 +323,58 @@ bool FasePrimeira::carregar()
 {
     ifstream arquivo("inimigos.txt");
 
-    if (!arquivo.is_open())
-        return false;
-
-    galinhas.clear();
-    GC.limpar();
-    lista_ents.limpar();
-
-    venceu = false;
-
-    if (!carregarObstaculos())
+    if (arquivo.is_open())
     {
-        reiniciar();
-        return false;
-    }
+        galinhas.clear();
+        GC.limpar();
+        lista_ents.limpar();
+        queijo = NULL;
 
-    string tipo;
+        venceu = false;
 
-    while (arquivo >> tipo)
-    {
-        Inimigo* inimigo = NULL;
-
-        if (tipo == "Aranha")
-            inimigo = new Aranha();
-        else if (tipo == "Galinha")
-            inimigo = new Galinha();
-
-        if (inimigo == NULL || !inimigo->carregar(arquivo))
+        if (carregarObstaculos())
         {
-            delete inimigo;
-            reiniciar();
-            return false;
+            string tipo;
+
+            while (arquivo >> tipo)
+            {
+                Inimigo* inimigo = NULL;
+
+                if (tipo == "Aranha")
+                    inimigo = new Aranha();
+                else if (tipo == "Galinha")
+                    inimigo = new Galinha();
+
+                if (inimigo != NULL && inimigo->carregar(arquivo))
+                {
+                    if (tipo == "Galinha")
+                    galinhas.push_back(static_cast<Galinha*>(inimigo));
+
+                    lista_ents.incluir(inimigo);
+                    GC.incluirInimigo(inimigo);
+                }
+                else
+                {
+                    delete inimigo;
+                    inimigo = NULL;
+                    reiniciar();
+                    return false;
+                }
+            }
+
+            queijo = new Queijo();
+            lista_ents.incluir(queijo);
+
+            if (carregarProjeteis() && queijo->carregar())
+            {
+                setJogador(pJogador);
+
+                return true;
+            }
         }
 
-        if (tipo == "Galinha")
-            galinhas.push_back(static_cast<Galinha*>(inimigo));
-
-        lista_ents.incluir(inimigo);
-        GC.incluirInimigo(inimigo);
-    }
-
-    arquivo.close();
-
-    queijo = new Queijo();
-    lista_ents.incluir(queijo);
-
-    if (!carregarProjeteis() || !queijo->carregar())
-    {
         reiniciar();
-        return false;
     }
 
-    setJogador(pJogador);
-
-    return true;
+    return false;
 }

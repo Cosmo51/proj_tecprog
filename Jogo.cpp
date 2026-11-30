@@ -266,18 +266,12 @@ void Jogo::carregarJogo()
 
     if (arquivo >> faseSalva &&
         getline(arquivo >> ws, nomeSalvo) &&
-        (faseSalva == 1 || faseSalva == 2) &&
-        (arquivo >> duplaSalva) &&
-        pJog1.carregar() && (!duplaSalva || pJog2.carregar()))
+        arquivo >> duplaSalva &&
+        pJog1.carregar() &&
+        (!duplaSalva || pJog2.carregar()))
     {
-        bool sucesso;
-
-        if (faseSalva == 1)
-            sucesso = fase1.carregar();
-        else
-            sucesso = fase2.carregar();
-
-        if (sucesso)
+        if ((faseSalva == 1 && fase1.carregar()) ||
+            (faseSalva == 2 && fase2.carregar()))
         {
             faseAtual = faseSalva;
             nomeJogador = nomeSalvo;
@@ -304,8 +298,6 @@ void Jogo::carregarJogo()
     {
         cout << "Erro ao carregar jogo!" << endl;
     }
-
-    arquivo.close();
 }
 
 void Jogo::setModoDupla(bool dupla)

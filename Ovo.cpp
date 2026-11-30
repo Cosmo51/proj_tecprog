@@ -4,6 +4,7 @@ using namespace std;
 
 using namespace Entidades;
 
+//projetil lancado pela galinha.
 Ovo::Ovo(float x, float y, float direcao) : Projetil(x, y)
 {
     impulsoHorizontal = 0.5f;
@@ -17,6 +18,7 @@ Ovo::~Ovo()
 {
 }
 
+//metodo flutuar permite o lancamento horizontal.
 void Ovo::executar()
 {
     if (ativo)
@@ -29,8 +31,11 @@ void Ovo::executar()
     }
 }
 
+/*metodo salvar adaptado do grupo de slides 7 da
+Linguagem C++ - Arquivos e “Persistência de Objetos”.*/
 void Ovo::salvar()
 {
+    //escreve novos dados no arquivo sem sobrescrever os ja presentes.
     ofstream arquivo("projeteis.txt", ios::app);
 
     if (arquivo.is_open())
@@ -45,6 +50,8 @@ void Ovo::salvar()
     }
 }
 
+/*metodo carregar adaptado do grupo de slides 7 da
+Linguagem C++ - Arquivos e “Persistência de Objetos”.*/
 bool Ovo::carregar(ifstream& arquivo)
 {
     float posX, posY;

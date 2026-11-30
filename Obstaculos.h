@@ -23,9 +23,8 @@ namespace Obstaculos
         void salvarDataBuffer();
         virtual void executar() = 0;
         virtual void salvar() = 0;
+        virtual bool carregar(std::ifstream& arquivo) = 0;
         virtual void obstaculizar(Jogador* p) = 0;
-
-
     };
 
     class Plataforma : public Obstaculo
@@ -36,7 +35,8 @@ namespace Obstaculos
         void selecionarTextura(int tipo);
 
     public:
-        Plataforma(int tipo = 2);
+        Plataforma(int tipo);
+        Plataforma(float x, float y, float largura, float altura, int tipo);
         ~Plataforma();
 
         void executar();

@@ -45,6 +45,7 @@ public:
     void desenharTexto(const sf::Text& texto);
     void fechar();
     bool obterCaractereDigitado(char32_t& caractere);
+    void definirRetanguloTextura(sf::RectangleShape& figura, int largura, int altura);
 };
 
 class Gerenciador_Colisoes

@@ -33,9 +33,9 @@ void Fase::setJogador(Jogador* pJ)
 
 void Fase::salvar()
 {
-    ofstream arquivoInimigos("inimigos.txt");
-    ofstream arquivoObstaculos("obstaculos.txt");
-    ofstream arquivoProjeteis("projeteis.txt");
+    ofstream arquivoInimigos("inimigos.txt"); //ios::trunc implicito.
+    ofstream arquivoObstaculos("obstaculos.txt"); //ios::trunc implicito.
+    ofstream arquivoProjeteis("projeteis.txt"); //ios::trunc implicito.
 
     if (arquivoInimigos.is_open() &&
         arquivoObstaculos.is_open() &&
@@ -53,125 +53,75 @@ bool Fase::carregarObstaculos()
 {
     ifstream arquivo("obstaculos.txt");
 
-    if (!arquivo.is_open())
-        return false;
-
-    string tipo;
-    bool sucesso = true;
-
-    while (sucesso && arquivo >> tipo)
+    if (arquivo.is_open())
     {
-        if (tipo == "Plataforma")
-        {
-            Plataforma* plataforma = new Plataforma();
+        string tipo;
 
-            if (plataforma->carregar(arquivo))
+        while (arquivo >> tipo)
+        {
+            Obstaculo* obstaculo = NULL;
+
+            if (tipo == "Plataforma")
+                obstaculo = new Plataforma(1);
+            else if (tipo == "Lama")
+                obstaculo = new Lama();
+            else if (tipo == "Ratoeira")
+                obstaculo = new Ratoeira();
+
+            if (obstaculo != NULL && obstaculo->carregar(arquivo))
             {
-                lista_ents.incluir(plataforma);
-                GC.incluirObstaculo(plataforma);
+                lista_ents.incluir(obstaculo);
+                GC.incluirObstaculo(obstaculo);
             }
             else
             {
-                delete plataforma;
-                sucesso = false;
+                delete obstaculo;
+                obstaculo = NULL;
+                return false;
             }
         }
-        else if (tipo == "Lama")
-        {
-            Lama* lama = new Lama();
 
-            if (lama->carregar(arquivo))
-            {
-                lista_ents.incluir(lama);
-                GC.incluirObstaculo(lama);
-            }
-            else
-            {
-                delete lama;
-                sucesso = false;
-            }
-        }
-        else if (tipo == "Ratoeira")
-        {
-            Ratoeira* ratoeira = new Ratoeira();
-
-            if (ratoeira->carregar(arquivo))
-            {
-                lista_ents.incluir(ratoeira);
-                GC.incluirObstaculo(ratoeira);
-            }
-            else
-            {
-                delete ratoeira;
-                sucesso = false;
-            }
-        }
-        else
-        {
-            sucesso = false;
-        }
+        return true;
     }
 
-    arquivo.close();
-
-    return sucesso;
+    return false;
 }
 
 bool Fase::carregarProjeteis()
 {
     ifstream arquivo("projeteis.txt");
 
-    if (!arquivo.is_open())
-        return false;
-
-    string tipo;
-    bool sucesso = true;
-
-    while (sucesso && arquivo >> tipo)
+    if (arquivo.is_open())
     {
-        if (tipo == "Ovo")
-        {
-            Ovo* ovo = new Ovo();
+        string tipo;
 
-            if (ovo->carregar(arquivo))
+        while (arquivo >> tipo)
+        {
+            Projetil* projetil = NULL;
+
+            if (tipo == "Ovo")
+                projetil = new Ovo();
+            else if (tipo == "Novelo")
+                projetil = new Novelo();
+
+            if (projetil != NULL && projetil->carregar(arquivo))
             {
-                lista_ents.incluir(ovo);
-                GC.incluirProjetil(ovo);
+                lista_ents.incluir(projetil);
+                GC.incluirProjetil(projetil);
             }
             else
             {
-                delete ovo;
-                sucesso = false;
+                delete projetil;
+                projetil = NULL;
+                return false;
             }
         }
-        else if (tipo == "Novelo")
-        {
-            Novelo* novelo = new Novelo();
 
-            if (novelo->carregar(arquivo))
-            {
-                lista_ents.incluir(novelo);
-                GC.incluirProjetil(novelo);
-            }
-            else
-            {
-                delete novelo;
-                sucesso = false;
-            }
-        }
-        else
-        {
-            sucesso = false;
-        }
+        return true;
     }
 
-    arquivo.close();
-
-    return sucesso;
+    return false;
 }
-
-
-
 
 void Fase::setJogador2(Jogador* pJ)
 {

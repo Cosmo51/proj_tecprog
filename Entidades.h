@@ -13,7 +13,6 @@ namespace Entidades{
         float velocidadeX;
         float velocidadeY;
         float gravidade;
-
         void flutuar();
 
     public:
@@ -37,9 +36,10 @@ namespace Entidades{
 
     public:
         Projetil(float x = 0.f, float y = 0.f);
-        ~Projetil();
+        virtual ~Projetil();
         virtual void executar() = 0;
         virtual void salvar() = 0;
+        virtual bool carregar(std::ifstream& arquivo) = 0;
         bool getAtivo() const;
         void desativar();
         int getDano() const;

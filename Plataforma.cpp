@@ -10,21 +10,26 @@ Plataforma::Plataforma(int tipo) : altura(0), tipoTextura(tipo)
 
 }
 
+Plataforma::Plataforma(float x, float y, float largura, float altura, int tipo) : Plataforma(tipo)
+{
+    configurar(x, y, largura, altura);
+}
+
 void Plataforma::selecionarTextura(int tipo)
 {
     tipoTextura = tipo;
     if (tipo == 1)
         carregarTextura("assets/chao.png");
+    else if (tipo == 2)
+        carregarTextura("assets/plataforma_horizontal.png");
     else if (tipo == 3)
         carregarTextura("assets/plataforma_vertical.png");
     else if (tipo == 4)
         carregarTextura("assets/chao_fase2.png");
     else if (tipo == 5)
         carregarTextura("assets/plataforma_horizontal_fase2.png");
-    else if (tipo == 6)
-        carregarTextura("assets/plataforma_vertical_fase2.png");
     else
-        carregarTextura("assets/plataforma_horizontal.png");
+        carregarTextura("assets/plataforma_vertical_fase2.png");
 }
 
 Plataforma::~Plataforma(){
@@ -195,5 +200,6 @@ void Plataforma::configurar(float x, float y, float largura, float altura)
     setPosicao(x, y);
 
     this->altura = static_cast<int>(altura);
-    body.setTextureRect(sf::IntRect({0, 0}, {static_cast<int>(largura), static_cast<int>(altura)}));
+
+    pGG->definirRetanguloTextura(body, static_cast<int>(largura), static_cast<int>(altura));
 }
