@@ -56,7 +56,7 @@ void FaseSegunda::executar()
     lista_ents.desenhar();
 }
 
-void FaseSegunda::criarInimFaceis()
+void FaseSegunda::criarAranhas()
 {
     const float posicoes[][4] = {
         {165.f, 705.f, 0.f, 1000.f},
@@ -108,7 +108,7 @@ void FaseSegunda::criarInimFaceis()
     }
 }
 
-void FaseSegunda::criarChefoes()
+void FaseSegunda::criarGatos()
 {
     const float posicoes[][4] = {
         {385.f, 680.f, 0.f, 1000.f},
@@ -206,7 +206,7 @@ void FaseSegunda::criarPlataformas()
     }
 }
 
-void FaseSegunda::criarObstDificeis()
+void FaseSegunda::criarRatoeiras()
 {
     const float posicoes[][2] = {
         {175.f, 730.f},  // Obrigatoria
@@ -276,14 +276,14 @@ void FaseSegunda::criarNovelo()
 
 void FaseSegunda::criarInimgos()
 {
-    criarChefoes();
-    criarInimFaceis();
+    criarGatos();
+    criarAranhas();
 }
 
 void FaseSegunda::criarObstaculo()
 {
     criarPlataformas();
-    criarObstDificeis();
+    criarRatoeiras();
 }
 
 void FaseSegunda::setJogador(Jogador* pJ)

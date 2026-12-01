@@ -3,6 +3,12 @@
 using namespace Entidades;
 using namespace std;
 
+Queijo::Queijo() : Entidade(0.f, 0.f)
+{
+    definirTamanho(30.f, 30.f);
+    carregarTextura("assets/queijo.png");
+}
+
 Queijo::Queijo(float x, float y) : Entidade(x, y)
 {
     definirTamanho(30.f, 30.f);

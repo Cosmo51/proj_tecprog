@@ -59,7 +59,7 @@ void FasePrimeira::executar()
 }
 
 //posicoes predefinidas e sorteio dos inimigos opcionais.
-void FasePrimeira::criarInimFaceis()
+void FasePrimeira::criarAranhas()
 {
     const float posicoes[][4] = {
         {435.f, 445.f, 380.f, 530.f},
@@ -116,7 +116,7 @@ void FasePrimeira::criarInimFaceis()
     }
 }
 
-void FasePrimeira::criarInimMedios()
+void FasePrimeira::criarGalinhas()
 {
     const float posicoes[][4] = {
         {175.f, 411.f, 60.f, 230.f},
@@ -141,7 +141,7 @@ void FasePrimeira::criarInimMedios()
     }
 }
 
-void FasePrimeira::criarObstMedios()
+void FasePrimeira::criarLamas()
 {
     const float posicoes[][2] = {
         {90.f, 732.f},
@@ -226,14 +226,14 @@ void FasePrimeira::criarPlataformas()
 
 void FasePrimeira::criarInimgos()
 {
-    criarInimMedios();
-    criarInimFaceis();
+    criarGalinhas();
+    criarAranhas();
 }
 
 void FasePrimeira::criarObstaculo()
 {
     criarPlataformas();
-    criarObstMedios();
+    criarLamas();
 }
 
 void FasePrimeira::setJogador(Jogador* pJ)

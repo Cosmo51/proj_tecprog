@@ -80,7 +80,9 @@ namespace Entidades{
         sf::Clock relogioBrilho;
 
     public:
-        Queijo(float x = 0.f, float y = 0.f);
+        Queijo();
+        Queijo(float x, float y);
+
         ~Queijo();
 
         void executar();
