@@ -9,7 +9,7 @@ using namespace Fases;
 FaseSegunda::FaseSegunda() : queijo(NULL), venceu(false), maxGatos(6), maxPlataformas(16), maxAranhas(5), maxRatoeiras(5)
 {
 
-   caminhoCenario = "assets/fundo_fase2.png";
+    caminhoCenario = "assets/fundo_fase2.png";
     criarCenario();
 
     criarObstaculo();
@@ -23,6 +23,7 @@ FaseSegunda::~FaseSegunda(){
 
 }
 
+//atualiza a fase e verifica se algum jogador alcancou o queijo.
 void FaseSegunda::executar()
 {
     lista_ents.percorrer();
@@ -41,6 +42,7 @@ void FaseSegunda::executar()
             it++;
     }
 
+    //as referencias dos gatos sao removidas antes de liberar a memoria.
     GC.removerInimigosInativos(lista_ents);
 
     if (chegouAoQueijo(queijo))
@@ -72,10 +74,7 @@ void FaseSegunda::criarInimFaceis()
             (i < 3 || rand() % 100 < 50))
         {
             Aranha* aranha = new Aranha(posicoes[i][0], posicoes[i][1]);
-            aranha->configurarPatrulha(
-                posicoes[i][2],
-                posicoes[i][3]
-            );
+            aranha->configurarPatrulha(posicoes[i][2], posicoes[i][3]);
 
             lista_ents.incluir(aranha);
             GC.incluirInimigo(aranha);
@@ -175,7 +174,7 @@ void FaseSegunda::criarPlataformas()
     for (int i = 0; i < 12; i++)
     {
         Plataforma* p = new Plataforma(posicoes[i][0], posicoes[i][1],
-                                     posicoes[i][2], posicoes[i][3], posicoes[i][3] > posicoes[i][2] ? 6 : 5);
+                                       posicoes[i][2], posicoes[i][3], posicoes[i][3] > posicoes[i][2] ? 6 : 5);
 
         lista_ents.incluir(p);
         GC.incluirObstaculo(p);
@@ -197,7 +196,7 @@ void FaseSegunda::criarPlataformas()
             rand() % 100 < 50)
         {
             Plataforma* p = new Plataforma(opcionais[i][0], opcionais[i][1],
-                                     opcionais[i][2], opcionais[i][3], 6);
+                                           opcionais[i][2], opcionais[i][3], 6);
 
             lista_ents.incluir(p);
             GC.incluirObstaculo(p);
@@ -240,6 +239,7 @@ void FaseSegunda::criarProjeteis()
     criarNovelo();
 }
 
+//define a direcao do novelo de acordo com a posicao do jogador alvo.
 void FaseSegunda::criarNovelo()
 {
     if (pJogador != NULL)
@@ -313,6 +313,7 @@ void FaseSegunda::pausar(bool pausa)
     }
 }
 
+//limpa as entidades antigas e cria uma nova distribuicao da fase.
 void FaseSegunda::reiniciar()
 {
     gatos.clear();
@@ -331,6 +332,7 @@ void FaseSegunda::reiniciar()
     setJogador(pJogador);
 }
 
+//recupera os inimigos, obstaculos, projeteis e o queijo da fase salva.
 bool FaseSegunda::carregar()
 {
     ifstream arquivo("inimigos.txt");

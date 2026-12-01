@@ -133,6 +133,7 @@ void Jogador::saiuDoChao(){
 
 }
 
+//define as teclas de acordo com o numero do jogador e aplica a gravidade.
 void Jogador::mover()
 {
     sf::Keyboard::Key esquerda = sf::Keyboard::Key::A;
@@ -249,6 +250,8 @@ int Jogador::getVidas() const
     return num_vidas;
 }
 
+/*aplica o dano e o knockback, mantendo o jogador
+invulneravel por um curto periodo de tempo.*/
 void Jogador::receberDanoContato(float direcao, int dano)
 {
     if (!invulneravel)
@@ -282,6 +285,7 @@ int Jogador::getPontos() const{
     return pontos;
 }
 
+//reinicia a posicao e a movimentacao sem alterar vidas e pontos.
 void Jogador::prepararNovaFase()
 {
     if (numeroJogador == 1)
@@ -361,12 +365,14 @@ bool Jogador::carregar()
     return false;
 }
 
+//sobrecarga utilizada para perder uma vida sem deixar o valor negativo.
 void Jogador::operator--()
 {
     if (num_vidas > 0)
         num_vidas--;
 }
 
+//sobrecarga utilizada para acrescentar pontos ao jogador.
 void Jogador::operator+=(int pontosGanhos)
 {
     pontos += pontosGanhos;

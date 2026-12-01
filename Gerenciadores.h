@@ -14,7 +14,6 @@ using namespace Entidades;
 using namespace Personagens;
 using namespace Listas;
 
-
 namespace Gerenciadores
 {
 
@@ -42,7 +41,9 @@ public:
     sf::Vector2f obterPosicao(const sf::RectangleShape& figura) const;
     sf::Vector2f obterTamanho(const sf::RectangleShape& figura) const;
     sf::FloatRect obterLimites(const sf::RectangleShape& figura) const;
+    bool carregarFonte(sf::Font& fonte, const std::string& caminho);
     void desenharTexto(const sf::Text& texto);
+    void desenharTexto(const sf::Font& fonte, const std::string& conteudo, unsigned int tamanho, sf::Color cor, float x, float y);
     void fechar();
     bool obterCaractereDigitado(char32_t& caractere);
     void definirRetanguloTextura(sf::RectangleShape& figura, int largura, int altura);
@@ -73,9 +74,9 @@ public:
     void setJogador2(Jogador* pJ);
     void removerInimigosInativos(ListaEntidades& lista);
     void removerProjeteisInativos(ListaEntidades& lista);
-    void incluirInimigo(Inimigo* pi); // novamente ele não colocou tipo.
-    void incluirObstaculo(Obstaculo* po); // novamente ele não colocou tipo.
-    void incluirProjetil(Projetil* pj); // novamente ele não colocou tipo.
+    void incluirInimigo(Inimigo* pi);
+    void incluirObstaculo(Obstaculo* po);
+    void incluirProjetil(Projetil* pj);
     void executar();
     void limpar();
     bool verificarColisaoQueijo(Queijo* queijo);

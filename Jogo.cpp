@@ -20,6 +20,7 @@ Jogo::~Jogo()
 
 }
 
+//loop principal, responsavel por alternar entre o jogo e os menus.
 void Jogo::executar()
 {
     bool teclaPAnterior = false;
@@ -42,88 +43,88 @@ void Jogo::executar()
                 break;
 
             GG.mostrar();
-
-            continue;
-        }
-
-        // Controle da pausa
-        bool teclaPAtual = GG.teclaPressionada(sf::Keyboard::Key::P);
-
-        if (teclaPAtual && !teclaPAnterior)
-        {
-            pausar(!pausado);
-        }
-
-        teclaPAnterior = teclaPAtual;
-
-        // Menu de pausa
-        if (pausado)
-        {
-            GG.limpar();
-
-            menu.executar();
-
-            if (!GG.estaAberta())
-                break;
-
-            GG.mostrar();
-
-            continue;
-        }
-
-        GG.limpar();
-
-        if (pJog1.getVidas() > 0)
-            pJog1.executar();
-
-        if (modoDupla && pJog2.getVidas() > 0)
-            pJog2.executar();
-
-        if (faseAtual == 1)
-        {
-            fase1.executar();
         }
         else
         {
-            fase2.executar();
+            // Controle da pausa
+            bool teclaPAtual = GG.teclaPressionada(sf::Keyboard::Key::P);
+
+            if (teclaPAtual && !teclaPAnterior)
+            {
+                pausar(!pausado);
+            }
+
+            teclaPAnterior = teclaPAtual;
+
+            // Menu de pausa
+            if (pausado)
+            {
+                GG.limpar();
+
+                menu.executar();
+
+                if (!GG.estaAberta())
+                    break;
+
+                GG.mostrar();
+            }
+            else
+            {
+                GG.limpar();
+
+                if (pJog1.getVidas() > 0)
+                    pJog1.executar();
+
+                if (modoDupla && pJog2.getVidas() > 0)
+                    pJog2.executar();
+
+                if (faseAtual == 1)
+                {
+                    fase1.executar();
+                }
+                else
+                {
+                    fase2.executar();
+                }
+
+                if (pJog1.getVidas() <= 0 && (!modoDupla || pJog2.getVidas() <= 0))
+                {
+                    finalizarJogo(false);
+                }
+                else if (faseAtual == 1 && fase1.getVenceu())
+                {
+                    cout << "FASE 1 CONCLUIDA!" << endl;
+                    cout << "Pontuacao: "
+                         << getPontuacao() << endl;
+
+                    faseAtual = 2;
+                    pJog1.prepararNovaFase();
+
+                    if (modoDupla)
+                        pJog2.prepararNovaFase();
+                }
+                else if (faseAtual == 2 && fase2.getVenceu())
+                {
+                    finalizarJogo(true);
+                }
+                else
+                {
+                    if (pJog1.getVidas() > 0)
+                        pJog1.desenhar();
+
+                    if (modoDupla && pJog2.getVidas() > 0)
+                        pJog2.desenhar();
+
+                    menu.desenharPlacar(getPontuacao(), pJog1.getVidas(), pJog2.getVidas(), modoDupla);
+
+                    GG.mostrar();
+                }
+            }
         }
-
-        if (pJog1.getVidas() <= 0 && (!modoDupla || pJog2.getVidas() <= 0))
-        {
-            finalizarJogo(false);
-            continue;
-        }
-
-        if (faseAtual == 1 && fase1.getVenceu())
-        {
-            cout << "FASE 1 CONCLUIDA!" << endl;
-            cout << "Pontuacao: "
-                      << getPontuacao() << endl;
-
-            faseAtual = 2;
-            pJog1.prepararNovaFase();
-            if (modoDupla)
-                pJog2.prepararNovaFase();
-
-            continue;
-        }
-
-        if (faseAtual == 2 && fase2.getVenceu())
-        {
-            finalizarJogo(true);
-            continue;
-        }
-
-        if (pJog1.getVidas() > 0)
-            pJog1.desenhar();
-        if (modoDupla && pJog2.getVidas() > 0)
-            pJog2.desenhar();
-        menu.desenharPlacar(getPontuacao(), pJog1.getVidas(), pJog2.getVidas(), modoDupla);
-
-        GG.mostrar();
     }
 }
 
+//reinicia os jogadores e as fases antes de iniciar uma nova partida.
 void Jogo::iniciarJogo(int fase)
 {
 
@@ -145,6 +146,7 @@ void Jogo::sair()
     GG.fechar();
 }
 
+//interrompe os temporizadores dos jogadores e dos inimigos da fase atual.
 void Jogo::pausar(bool pausa)
 {
     pausado = pausa;
@@ -184,6 +186,7 @@ int Jogo::getPontuacao() const
     return pJog1.getPontos();
 }
 
+//registra a pontuacao apenas nas partidas que nao sao de teste.
 void Jogo::finalizarJogo(bool venceu)
 {
     pausado = false;
@@ -221,6 +224,7 @@ void Jogo::setModoTeste(bool teste)
     modoTeste = teste;
 }
 
+//salva os dados gerais da partida, dos jogadores e da fase atual.
 void Jogo::salvarJogo()
 {
     if (!modoTeste)
@@ -256,6 +260,7 @@ void Jogo::salvarJogo()
     }
 }
 
+//recupera a partida e o modo de jogo a partir dos arquivos salvos.
 void Jogo::carregarJogo()
 {
     ifstream arquivo("jogo.txt");
@@ -315,6 +320,7 @@ void Jogo::setModoDupla(bool dupla)
     }
 }
 
+//no modo teste, reinicia a fase inicialmente selecionada.
 void Jogo::reiniciarJogo()
 {
     if (modoTeste)

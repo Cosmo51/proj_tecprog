@@ -16,6 +16,7 @@ Ovo::Ovo(float x, float y, float direcao) : Projetil(x, y)
 
 Ovo::~Ovo()
 {
+
 }
 
 //metodo flutuar permite o lancamento horizontal.

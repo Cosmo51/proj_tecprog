@@ -24,6 +24,8 @@ void Lama::executar()
     pJogadorColisao = NULL;
 }
 
+/*metodo salvar adaptado do grupo de slides 7 da
+Linguagem C++ - Arquivos e “Persistência de Objetos”.*/
 void Lama::salvar()
 {
     ofstream arquivo("obstaculos.txt", ios::app);
@@ -38,6 +40,8 @@ void Lama::salvar()
     }
 }
 
+/*metodo carregar adaptado do grupo de slides 7 da
+Linguagem C++ - Arquivos e “Persistência de Objetos”.*/
 bool Lama::carregar(ifstream& arquivo)
 {
     float posX, posY;
@@ -52,6 +56,7 @@ bool Lama::carregar(ifstream& arquivo)
     return false;
 }
 
+//reduz a movimentacao do jogador enquanto houver contato com a lama.
 void Lama::obstaculizar(Jogador* p)
 {
     pJogadorColisao = p;

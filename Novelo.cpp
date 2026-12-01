@@ -58,7 +58,7 @@ void Novelo::salvar()
     }
 }
 
-/*metodo salvar baseado no grupo de slides 7 da
+/*metodo carregar baseado no grupo de slides 7 da
 Linguagem C++ - Arquivos e “Persistência de Objetos”.*/
 bool Novelo::carregar(ifstream& arquivo)
 {

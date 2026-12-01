@@ -1,4 +1,5 @@
 #include "Obstaculos.h"
+#include "Gerenciadores.h"
 #include <stdlib.h>
 
 using namespace std;
@@ -7,7 +8,6 @@ using namespace Obstaculos;
 Plataforma::Plataforma(int tipo) : altura(0), tipoTextura(tipo)
 {
     selecionarTextura(tipo);
-
 }
 
 Plataforma::Plataforma(float x, float y, float largura, float altura, int tipo) : Plataforma(tipo)
@@ -15,6 +15,7 @@ Plataforma::Plataforma(float x, float y, float largura, float altura, int tipo) 
     configurar(x, y, largura, altura);
 }
 
+//seleciona a textura de acordo com o tipo de plataforma e a fase.
 void Plataforma::selecionarTextura(int tipo)
 {
     tipoTextura = tipo;
@@ -46,6 +47,7 @@ void Plataforma::executar()
 
     if (pJogadorColisao != NULL && (tipoTextura == 2 || tipoTextura == 5))
     {
+        //chance de perder uma vida nas plataformas horizontais.
         if (rand() % 100000 == 0)
             pJogadorColisao->perderVida();
     }
@@ -201,5 +203,7 @@ void Plataforma::configurar(float x, float y, float largura, float altura)
 
     this->altura = static_cast<int>(altura);
 
-    pGG->definirRetanguloTextura(body, static_cast<int>(largura), static_cast<int>(altura));
+    //permite repetir a textura sem esticar a imagem.
+    if (pGG != NULL)
+        pGG->definirRetanguloTextura(body, static_cast<int>(largura), static_cast<int>(altura));
 }

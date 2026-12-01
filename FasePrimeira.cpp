@@ -11,7 +11,7 @@ FasePrimeira::FasePrimeira() : queijo(NULL), venceu(false), maxAranhas(5), maxGa
     caminhoCenario = "assets/fundo_fase1.png";
     criarCenario();
 
-    // Cria os apoios antes de posicionar os inimigos sobre eles.
+    //cria os apoios antes de posicionar os inimigos sobre eles.
     criarObstaculo();
     criarInimgos();
 
@@ -21,8 +21,11 @@ FasePrimeira::FasePrimeira() : queijo(NULL), venceu(false), maxAranhas(5), maxGa
 
 FasePrimeira::~FasePrimeira()
 {
+
 }
 
+/*atualiza as entidades, trata as colisoes e remove as entidades
+inativas antes de desenhar a fase.*/
 void FasePrimeira::executar()
 {
     lista_ents.percorrer();
@@ -41,6 +44,7 @@ void FasePrimeira::executar()
             it++;
     }
 
+    //as referencias das galinhas sao removidas antes de liberar a memoria.
     GC.removerInimigosInativos(lista_ents);
 
     if (chegouAoQueijo(queijo))
@@ -54,6 +58,7 @@ void FasePrimeira::executar()
     lista_ents.desenhar();
 }
 
+//posicoes predefinidas e sorteio dos inimigos opcionais.
 void FasePrimeira::criarInimFaceis()
 {
     const float posicoes[][4] = {
@@ -68,14 +73,10 @@ void FasePrimeira::criarInimFaceis()
 
     for (int i = 0; i < 5; i++)
     {
-        if (quantidadeAranhas < maxAranhas &&
-            (i < 3 || rand() % 100 < 50))
+        if (quantidadeAranhas < maxAranhas && (i < 3 || rand() % 100 < 50))
         {
             Aranha* aranha = new Aranha(posicoes[i][0], posicoes[i][1]);
-            aranha->configurarPatrulha(
-                posicoes[i][2],
-                posicoes[i][3]
-            );
+            aranha->configurarPatrulha(posicoes[i][2], posicoes[i][3]);
 
             lista_ents.incluir(aranha);
             GC.incluirInimigo(aranha);
@@ -155,8 +156,7 @@ void FasePrimeira::criarObstMedios()
 
     for (int i = 0; i < 6; i++)
     {
-        if (quantidadeLamas < maxLamas &&
-            (i < 3 || rand() % 100 < 50))
+        if (quantidadeLamas < maxLamas && (i < 3 || rand() % 100 < 50))
         {
             Lama* lama = new Lama(posicoes[i][0], posicoes[i][1]);
 
@@ -211,8 +211,7 @@ void FasePrimeira::criarPlataformas()
 
     for (int i = 0; i < 3; i++)
     {
-        if (quantidadePlataformas < maxPlataformas &&
-            rand() % 100 < 50)
+        if (quantidadePlataformas < maxPlataformas && rand() % 100 < 50)
         {
             Plataforma* p = new Plataforma(opcionais[i][0], opcionais[i][1],
                                      opcionais[i][2], opcionais[i][3], 3);
@@ -241,8 +240,8 @@ void FasePrimeira::setJogador(Jogador* pJ)
 {
     Fase::setJogador(pJ);
 
-    for (vector<Galinha*>::iterator it = galinhas.begin();
-         it != galinhas.end(); it++)
+    for(vector<Galinha*>::iterator it = galinhas.begin();
+        it != galinhas.end(); it++)
     {
         if (*it != NULL)
             (*it)->setJogador(pJ);
@@ -254,6 +253,7 @@ void FasePrimeira::criarProjeteis()
     criarOvo();
 }
 
+//cada galinha verifica seu proprio alvo e intervalo entre disparos.
 void FasePrimeira::criarOvo()
 {
     if (pJogador != NULL)
@@ -262,26 +262,28 @@ void FasePrimeira::criarOvo()
              it != galinhas.end(); it++)
         {
             Galinha* g = *it;
-            if (g == NULL || !g->getAtivo())
-                continue;
 
-            Jogador* alvo = escolherAlvo(g);
-            g->setJogador(alvo);
+            if (g != NULL && g->getAtivo())
+            {
+                Jogador* alvo = escolherAlvo(g);
+                g->setJogador(alvo);
 
-            if (alvo == NULL || !g->verificarAtaque())
-                continue;
+                if (alvo != NULL && g->verificarAtaque())
+                {
+                    float xGalinha = g->getPosicao().x;
+                    float yGalinha = g->getPosicao().y;
+                    float xJogador = alvo->getPosicao().x;
 
-            float xGalinha = g->getPosicao().x;
-            float yGalinha = g->getPosicao().y;
-            float xJogador = alvo->getPosicao().x;
+                    float direcao = 1.f;
+                    if (xJogador < xGalinha)
+                        direcao = -1.f;
 
-            float direcao = 1.f;
-            if (xJogador < xGalinha)
-                direcao = -1.f;
+                    Ovo* ovo = new Ovo(xGalinha + g->getTamanho().x / 2.f, yGalinha + g->getTamanho().y / 2.f - 10.f, direcao);
 
-            Ovo* ovo = new Ovo(xGalinha + g->getTamanho().x / 2.f, yGalinha + g->getTamanho().y / 2.f - 10.f, direcao);
-            lista_ents.incluir(ovo);
-            GC.incluirProjetil(ovo);
+                    lista_ents.incluir(ovo);
+                    GC.incluirProjetil(ovo);
+                }
+            }
         }
     }
 }
@@ -293,14 +295,15 @@ bool FasePrimeira::getVenceu() const
 
 void FasePrimeira::pausar(bool pausa)
 {
-    for (vector<Galinha*>::iterator it = galinhas.begin();
+    for(vector<Galinha*>::iterator it = galinhas.begin();
          it != galinhas.end(); it++)
     {
-        if (*it != NULL)
+        if(*it != NULL)
             (*it)->pausar(pausa);
     }
 }
 
+//retira as referencias antes de liberar as entidades e recriar a fase.
 void FasePrimeira::reiniciar()
 {
     galinhas.clear();
@@ -319,6 +322,7 @@ void FasePrimeira::reiniciar()
     setJogador(pJogador);
 }
 
+//reconstroi as entidades da fase a partir dos arquivos salvos.
 bool FasePrimeira::carregar()
 {
     ifstream arquivo("inimigos.txt");

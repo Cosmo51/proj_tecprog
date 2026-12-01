@@ -38,7 +38,10 @@ void Ente::setPosicao(float x, float y)
 
 sf::Vector2f Ente::getPosicao() const
 {
-    return pGG->obterPosicao(body);
+    if (pGG != NULL)
+        return pGG->obterPosicao(body);
+
+    return sf::Vector2f(0.f, 0.f);
 }
 
 sf::Vector2f Ente::getTamanho() const
@@ -61,9 +64,8 @@ sf::FloatRect Ente::getLimites() const
 //usado para controlar a movimentacao e efeito da gravidade efetivamente.
 void Ente::moverFigura(float x, float y)
 {
-    sf::Vector2f pos = getPosicao();
-
-    setPosicao(pos.x + x, pos.y + y);
+    if (pGG != NULL)
+        pGG->moverFigura(body, x, y);
 }
 
 //configurar o body.

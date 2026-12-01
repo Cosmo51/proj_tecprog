@@ -44,6 +44,8 @@ void Aranha::executar(){
 
 }
 
+/*metodo salvar adaptado do grupo de slides 7 da
+Linguagem C++ - Arquivos e “Persistência de Objetos”.*/
 void Aranha::salvar()
 {
     ofstream arquivo("inimigos.txt", ios::app);
@@ -62,6 +64,8 @@ void Aranha::salvar()
     }
 }
 
+/*metodo carregar adaptado do grupo de slides 7 da
+Linguagem C++ - Arquivos e “Persistência de Objetos”.*/
 bool Aranha::carregar(ifstream& arquivo)
 {
     float posX, posY;
@@ -87,6 +91,7 @@ bool Aranha::carregar(ifstream& arquivo)
     return false;
 }
 
+//aplica a gravidade e limita o movimento horizontal a area de patrulha.
 void Aranha::mover()
 {
     posicaoAnterior = getPosicao();

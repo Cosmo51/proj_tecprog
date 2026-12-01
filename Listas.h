@@ -12,10 +12,9 @@ namespace Listas
 template<class TL>
 class Lista
 {
-    /*uso da classe aninhada elemento, para permitir
-    a presenca de um objeto em mais de uma lista.
-    Como so existe a ListaEntidades, a classe elemento
-    foi utilizada por possuir o pProx*/
+    /*uso da classe aninhada Elemento para armazenar
+    o endereco do objeto atraves do pinfo e o endereco
+    do proximo elemento da lista atraves do pProx.*/
     template<class TE>
     class Elemento
     {
@@ -131,6 +130,8 @@ void Lista<TL>::incluir(TL* p)
     }
 }
 
+/*a lista e responsavel por liberar tanto as entidades
+quanto os elementos que armazenam seus enderecos.*/
 template<class TL>
 void Lista<TL>::limpar()
 {
@@ -213,6 +214,7 @@ void Lista<TL>::remover(int pos)
     }
 }
 
+//executa cada entidade atraves do polimorfismo.
 template<class TL>
 void Lista<TL>::percorrer()
 {

@@ -53,11 +53,9 @@ void Gato::danificar(Jogador* p)
 {
     if (p != NULL)
     {
-        float centroJogador = p->getPosicao().x
-                            + p->getTamanho().x / 2.f;
+        float centroJogador = p->getPosicao().x + p->getTamanho().x / 2.f;
 
-        float centroGato = getPosicao().x
-                         + getTamanho().x / 2.f;
+        float centroGato = getPosicao().x + getTamanho().x / 2.f;
 
         float direcao = -1.f;
 
@@ -128,22 +126,21 @@ void Gato::setJogador(Jogador* p)
     pJogador = p;
 }
 
+//verifica o alcance do gato e o intervalo entre os lancamentos de novelos.
 bool Gato::verificarAtaque()
 {
-    if (pJogador == NULL || !getAtivo())
-        return false;
-
-    sf::Vector2f posGato = getPosicao();
-    sf::Vector2f posJogador = pJogador->getPosicao();
-
-    float distanciaX = posJogador.x - posGato.x;
-
-    if (distanciaX < 0.f)
-        distanciaX = -distanciaX;
-
-    if (distanciaX <= 350.f)
+    if (pJogador != NULL && getAtivo())
     {
-        if (relogioDisparo.getElapsedTime().asSeconds() >= 3.f)
+        sf::Vector2f posGato = getPosicao();
+        sf::Vector2f posJogador = pJogador->getPosicao();
+
+        float distanciaX = posJogador.x - posGato.x;
+
+        if (distanciaX < 0.f)
+            distanciaX = -distanciaX;
+
+        if (distanciaX <= 350.f &&
+            relogioDisparo.getElapsedTime().asSeconds() >= 3.f)
         {
             relogioDisparo.restart();
             return true;

@@ -2,8 +2,9 @@
 
 using namespace Personagens;
 
-/*inicializacao das vidas do jogador 1 e 2,
-sendo que o segundo so ocorre no modo de dois jogadores*/
+/*inicializacao do numero de vidas dos personagens,
+atributo herdado pelos inimigos, mas utilizado
+apenas pelos jogadores.*/
 Personagem::Personagem(float x, float y) : Entidade(x, y), num_vidas(3)
 {
 

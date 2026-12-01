@@ -28,7 +28,7 @@ void Ratoeira::executar()
     velocidadeY += gravidade;
     flutuar();
 
-    // A danosidade representa o estado da ratoeira: 1 ativa, 0 desativada.
+    //define a danosidade de acordo com o estado da ratoeira.
     if (danoso)
     {
         danosidade = 1;
@@ -49,11 +49,14 @@ void Ratoeira::executar()
     pJogadorColisao = NULL;
 }
 
+//a ratoeira causa dano apenas enquanto estiver armada.
 void Ratoeira::obstaculizar(Jogador* p)
 {
     pJogadorColisao = p;
 }
 
+/*metodo salvar adaptado do grupo de slides 7 da
+Linguagem C++ - Arquivos e “Persistência de Objetos”.*/
 void Ratoeira::salvar()
 {
     ofstream arquivo("obstaculos.txt", ios::app);
@@ -69,6 +72,8 @@ void Ratoeira::salvar()
     }
 }
 
+/*metodo carregar adaptado do grupo de slides 7 da
+Linguagem C++ - Arquivos e “Persistência de Objetos”.*/
 bool Ratoeira::carregar(ifstream& arquivo)
 {
     float posX, posY;

@@ -5,9 +5,11 @@
 using namespace std;
 using namespace Gerenciadores;
 
-/*Todos os metodos aqui presentes demonstram o uso de funcoes da biblioteca SFML,
-esta classe foi criada com o intuito de padronizar o codigo para permitir
-futuras alteracoes na biblioteca grafica. Ainda assim, existem usos minimos de metodos */
+/*esta classe foi criada com o intuito de centralizar
+o uso dos metodos graficos da biblioteca SFML,
+facilitando futuras alteracoes na biblioteca utilizada.
+Ainda existem usos de metodos da SFML relacionados
+ao controle do tempo e a deteccao de colisoes.*/
 
 /*inicializa a janela do jogo, a resolucao
 escolhida depois de varios teste foi 1000x750,
@@ -49,6 +51,7 @@ bool Gerenciador_Grafico::carregarTextura(sf::RectangleShape& figura, sf::Textur
 
 bool Gerenciador_Grafico::estaAberta() const { return janela.isOpen(); }
 
+//recebe os eventos da janela e armazena os caracteres digitados.
 void Gerenciador_Grafico::tratarEventos()
 {
     while (!caracteresDigitados.empty())
@@ -120,6 +123,23 @@ sf::FloatRect Gerenciador_Grafico::obterLimites(const sf::RectangleShape& figura
     return figura.getGlobalBounds();
 }
 
+bool Gerenciador_Grafico::carregarFonte(sf::Font& fonte, const std::string& caminho)
+{
+    return fonte.openFromFile(caminho);
+}
+
+//configura e desenha os textos do menu e do placar.
+void Gerenciador_Grafico::desenharTexto(const sf::Font& fonte, const std::string& conteudo,
+                                       unsigned int tamanho, sf::Color cor, float x, float y)
+{
+    sf::Text texto(fonte);
+    texto.setString(conteudo);
+    texto.setCharacterSize(tamanho);
+    texto.setFillColor(cor);
+    texto.setPosition({x, y});
+    desenharTexto(texto);
+}
+
 void Gerenciador_Grafico::desenharTexto(const sf::Text& texto)
 {
     janela.draw(texto);
@@ -132,15 +152,18 @@ void Gerenciador_Grafico::fechar()
 
 bool Gerenciador_Grafico::obterCaractereDigitado(char32_t& caractere)
 {
-    if (caracteresDigitados.empty())
-        return false;
+    if(!caracteresDigitados.empty())
+    {
+        caractere = caracteresDigitados.front();
+        caracteresDigitados.pop();
 
-    caractere = caracteresDigitados.front();
-    caracteresDigitados.pop();
+        return true;
+    }
 
-    return true;
+    return false;
 }
 
+//usado pelo metodo configurar de plataforma.
 void Gerenciador_Grafico::definirRetanguloTextura(sf::RectangleShape& figura, int largura, int altura)
 {
     figura.setTextureRect(sf::IntRect({0, 0}, {largura, altura}));

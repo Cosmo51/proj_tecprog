@@ -12,10 +12,13 @@ Ranking::~Ranking(){
 
 }
 
-void Ranking::adicionarPontuacao(int pontos, const string& nome){
+void Ranking::adicionarPontuacao(int pontos, const string& nome)
+{
+    //forma um par, associando a pontuação ao nome do jogador.
     pontuacoes.insert(make_pair(pontos, nome));
 }
 
+//percorre o multimap em ordem inversa para salvar as maiores pontuacoes primeiro.
 void Ranking::salvar() const
 {
     ofstream arquivo("ranking.txt");
@@ -31,6 +34,7 @@ void Ranking::salvar() const
     }
 }
 
+//recupera os pontos e nomes separados pelo caractere |.
 void Ranking::carregar()
 {
     ifstream arquivo("ranking.txt");

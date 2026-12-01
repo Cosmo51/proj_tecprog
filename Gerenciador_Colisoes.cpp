@@ -21,33 +21,36 @@ void Gerenciador_Colisoes::setJogador(Jogador* pJ)
     pJog1 = pJ;
 }
 
+/*ajusta a area de colisao de alguns inimigos para considerar
+o corpo do personagem, e verifica a intersecao dos retangulos.*/
 const bool Gerenciador_Colisoes::verificarColisao(Entidade* pe1, Entidade* pe2) const
 {
-    if (pe1 == NULL || pe2 == NULL)
+    if (pe1 != NULL && pe2 != NULL)
     {
-        return false;
+        sf::FloatRect limites1 = pe1->getLimites();
+        sf::FloatRect limites2 = pe2->getLimites();
+
+        if (dynamic_cast<Jogador*>(pe1) != NULL)
+        {
+            if (dynamic_cast<Gato*>(pe2) != NULL)
+            {
+                limites2.position.x += 15.f;
+                limites2.size.x -= 30.f;
+            }
+            else if (dynamic_cast<Galinha*>(pe2) != NULL)
+            {
+                limites2.position.x += 8.f;
+                limites2.size.x -= 16.f;
+            }
+        }
+
+        return limites1.findIntersection(limites2).has_value();
     }
 
-    sf::FloatRect limites1 = pe1->getLimites();
-    sf::FloatRect limites2 = pe2->getLimites();
-
-    if (dynamic_cast<Jogador*>(pe1) != NULL)
-    {
-        if (dynamic_cast<Gato*>(pe2) != NULL)
-        {
-            limites2.position.x += 15.f;
-            limites2.size.x -= 30.f;
-        }
-        else if (dynamic_cast<Galinha*>(pe2) != NULL)
-        {
-            limites2.position.x += 8.f;
-            limites2.size.x -= 16.f;
-        }
-    }
-
-    return limites1.findIntersection(limites2).has_value();
+    return false;
 }
 
+//restaura a velocidade antes de verificar novamente o contato com a lama.
 void Gerenciador_Colisoes::tratarColisoesJogsObstacs()
 {
     Jogador* jogadores[2] = {pJog1, pJog2};
@@ -114,59 +117,52 @@ void Gerenciador_Colisoes::tratarColisoesInimgsInimgs()
     {
         Inimigo* inimigo1 = *it1;
 
-        if (inimigo1 == NULL || !inimigo1->getAtivo())
-            continue;
-
-        it2 = it1;
-        it2++;
-
-        for (; it2 != LIs.end(); it2++)
+        if (inimigo1 != NULL && inimigo1->getAtivo())
         {
-            Inimigo* inimigo2 = *it2;
+            it2 = it1;
+            it2++;
 
-            if (inimigo2 == NULL || !inimigo2->getAtivo())
-                continue;
-
-            if (verificarColisao(inimigo1, inimigo2))
+            for (; it2 != LIs.end(); it2++)
             {
-                sf::FloatRect r1 = inimigo1->getLimites();
-                sf::FloatRect r2 = inimigo2->getLimites();
+                Inimigo* inimigo2 = *it2;
 
-                float centro1 = r1.position.x + r1.size.x / 2.f;
-                float centro2 = r2.position.x + r2.size.x / 2.f;
-
-                float topo1 = r1.position.y;
-                float topo2 = r2.position.y;
-
-                float base1 = topo1 + r1.size.y;
-                float base2 = topo2 + r2.size.y;
-
-                // Trata apenas encontros laterais
-                if (topo1 < base2 && base1 > topo2)
+                if (inimigo2 != NULL && inimigo2->getAtivo() &&
+                    verificarColisao(inimigo1, inimigo2))
                 {
-                    if (centro1 < centro2)
-                    {
-                        inimigo2->setPosicao(
-                            r1.position.x + r1.size.x,
-                            topo2
-                        );
-                    }
-                    else
-                    {
-                        inimigo2->setPosicao(
-                            r1.position.x - r2.size.x,
-                            topo2
-                        );
-                    }
+                    sf::FloatRect r1 = inimigo1->getLimites();
+                    sf::FloatRect r2 = inimigo2->getLimites();
 
-                    inimigo1->inverterDirecao();
-                    inimigo2->inverterDirecao();
+                    float centro1 = r1.position.x + r1.size.x / 2.f;
+                    float centro2 = r2.position.x + r2.size.x / 2.f;
+
+                    float topo1 = r1.position.y;
+                    float topo2 = r2.position.y;
+
+                    float base1 = topo1 + r1.size.y;
+                    float base2 = topo2 + r2.size.y;
+
+                    //Trata encontros laterais
+                    if (topo1 < base2 && base1 > topo2)
+                    {
+                        if (centro1 < centro2)
+                        {
+                            inimigo2->setPosicao(r1.position.x + r1.size.x, topo2);
+                        }
+                        else
+                        {
+                            inimigo2->setPosicao(r1.position.x - r2.size.x, topo2);
+                        }
+
+                        inimigo1->inverterDirecao();
+                        inimigo2->inverterDirecao();
+                    }
                 }
             }
         }
     }
 }
 
+//retira a referencia do gerenciador antes de liberar o inimigo pela lista.
 void Gerenciador_Colisoes::removerInimigosInativos(ListaEntidades& lista)
 {
     vector<Inimigo*>::iterator it = LIs.begin();
@@ -349,6 +345,7 @@ void Gerenciador_Colisoes::incluirProjetil(Projetil* pj)
     }
 }
 
+//centraliza as chamadas dos metodos privados de tratamento de colisoes.
 void Gerenciador_Colisoes::executar()
 {
     tratarColisoesInimgsObstacs();

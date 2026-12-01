@@ -119,22 +119,21 @@ void Galinha::setJogador(Jogador* p)
     pJogador = p;
 }
 
+//o disparo depende da distancia horizontal do alvo e do tempo desde o ultimo ataque.
 bool Galinha::verificarAtaque()
 {
-    if (pJogador == NULL)
-        return false;
-
-    sf::Vector2f posGalinha = getPosicao();
-    sf::Vector2f posJogador = pJogador->getPosicao();
-
-    float distanciaX = posJogador.x - posGalinha.x;
-
-    if (distanciaX < 0.f)
-        distanciaX = -distanciaX;
-
-    if (distanciaX <= 250.f)
+    if (pJogador != NULL)
     {
-        if (relogioDisparo.getElapsedTime().asSeconds() >= 3.f)
+        sf::Vector2f posGalinha = getPosicao();
+        sf::Vector2f posJogador = pJogador->getPosicao();
+
+        float distanciaX = posJogador.x - posGalinha.x;
+
+        if (distanciaX < 0.f)
+            distanciaX = -distanciaX;
+
+        if (distanciaX <= 250.f &&
+            relogioDisparo.getElapsedTime().asSeconds() >= 3.f)
         {
             relogioDisparo.restart();
             return true;

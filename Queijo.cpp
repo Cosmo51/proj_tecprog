@@ -11,8 +11,10 @@ Queijo::Queijo(float x, float y) : Entidade(x, y)
 
 Queijo::~Queijo()
 {
+
 }
 
+//alterna a cor do queijo para produzir o efeito de brilho.
 void Queijo::executar()
 {
     velocidadeY += gravidade;
