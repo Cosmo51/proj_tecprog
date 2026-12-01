@@ -16,11 +16,6 @@ Entidade::~Entidade()
 
 }
 
-//metodo nao implementado, salvar e carregar foram suficientes.
-void Entidade::salvarDataBuffer()
-{
-
-}
 
 /*permite que obstaculos, queijo e o ovo permanecam
 no lugar correto, mesmo sob efeito da gravidade.*/

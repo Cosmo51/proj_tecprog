@@ -18,10 +18,6 @@ int Inimigo::getForca() const
     return forca;
 }
 
-void Inimigo::salvarDataBuffer(){
-
-}
-
 void Inimigo::pararQueda()
 {
     velocidadeY = 0.f;

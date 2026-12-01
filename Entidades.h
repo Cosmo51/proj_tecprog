@@ -19,8 +19,7 @@ namespace Entidades{
         Entidade(float x = 0.f, float y = 0.f);
         virtual ~Entidade();
 
-    protected:
-        void salvarDataBuffer();
+
 
     public:
         virtual void executar() = 0;

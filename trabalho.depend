@@ -2281,12 +2281,12 @@
 	<fstream>
 	<stdlib.h>
 
-1796096472 c:\users\leona\onedrive\codigos\sem_02\tec_prog\proj_tecprog-main\personagens.h
+1796102299 c:\users\leona\onedrive\codigos\sem_02\tec_prog\proj_tecprog-main\personagens.h
 	<SFML/Graphics.hpp>
 	"Entidades.h"
 	<fstream>
 
-1796097194 c:\users\leona\onedrive\codigos\sem_02\tec_prog\proj_tecprog-main\entidades.h
+1796102299 c:\users\leona\onedrive\codigos\sem_02\tec_prog\proj_tecprog-main\entidades.h
 	<SFML/Graphics.hpp>
 	"Ente.h"
 	<fstream>
@@ -2311,7 +2311,7 @@
 	"Personagens.h"
 	"Listas.h"
 
-1796096472 c:\users\leona\onedrive\codigos\sem_02\tec_prog\proj_tecprog-main\obstaculos.h
+1796102299 c:\users\leona\onedrive\codigos\sem_02\tec_prog\proj_tecprog-main\obstaculos.h
 	<SFML/Graphics.hpp>
 	"Entidades.h"
 	"Personagens.h"
@@ -2322,7 +2322,7 @@
 	"Entidades.h"
 	<stdlib.h>
 
-1796096471 source:c:\users\leona\onedrive\codigos\sem_02\tec_prog\proj_tecprog-main\entidade.cpp
+1796102299 source:c:\users\leona\onedrive\codigos\sem_02\tec_prog\proj_tecprog-main\entidade.cpp
 	"Entidades.h"
 
 1796096471 source:c:\users\leona\onedrive\codigos\sem_02\tec_prog\proj_tecprog-main\fase.cpp
@@ -2366,7 +2366,7 @@
 	<optional>
 	<stdlib.h>
 
-1796096471 source:c:\users\leona\onedrive\codigos\sem_02\tec_prog\proj_tecprog-main\inimigo.cpp
+1796102323 source:c:\users\leona\onedrive\codigos\sem_02\tec_prog\proj_tecprog-main\inimigo.cpp
 	"Personagens.h"
 
 1796096472 source:c:\users\leona\onedrive\codigos\sem_02\tec_prog\proj_tecprog-main\jogo.cpp
@@ -2420,13 +2420,13 @@
 	"Obstaculos.h"
 	<stdlib.h>
 
-1796096472 source:c:\users\leona\onedrive\codigos\sem_02\tec_prog\proj_tecprog-main\obstaculo.cpp
+1796102299 source:c:\users\leona\onedrive\codigos\sem_02\tec_prog\proj_tecprog-main\obstaculo.cpp
 	"Obstaculos.h"
 
 1796096472 source:c:\users\leona\onedrive\codigos\sem_02\tec_prog\proj_tecprog-main\ovo.cpp
 	"Entidades.h"
 
-1796096472 source:c:\users\leona\onedrive\codigos\sem_02\tec_prog\proj_tecprog-main\personagem.cpp
+1796102299 source:c:\users\leona\onedrive\codigos\sem_02\tec_prog\proj_tecprog-main\personagem.cpp
 	"Personagens.h"
 
 1796096472 source:c:\users\leona\onedrive\codigos\sem_02\tec_prog\proj_tecprog-main\plataforma.cpp
@@ -2437,7 +2437,7 @@
 1796096472 source:c:\users\leona\onedrive\codigos\sem_02\tec_prog\proj_tecprog-main\projetil.cpp
 	"Entidades.h"
 
-1796096472 source:c:\users\leona\onedrive\codigos\sem_02\tec_prog\proj_tecprog-main\queijo.cpp
+1796097194 source:c:\users\leona\onedrive\codigos\sem_02\tec_prog\proj_tecprog-main\queijo.cpp
 	"Entidades.h"
 
 1796096470 source:c:\users\leona\onedrive\codigos\sem_02\tec_prog\proj_tecprog-main\ranking.cpp

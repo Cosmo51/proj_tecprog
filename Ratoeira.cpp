@@ -19,9 +19,6 @@ Ratoeira::~Ratoeira(){
 
 }
 
-void Ratoeira::salvarDataBuffer(){
-
-}
 
 void Ratoeira::executar()
 {

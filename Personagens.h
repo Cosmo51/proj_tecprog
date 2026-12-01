@@ -18,7 +18,7 @@ public:
     Personagem(float x = 0.f, float y = 0.f);
     virtual ~Personagem();
 
-    void salvarDataBuffer();
+
     virtual void executar() = 0;
     virtual void salvar() = 0;
     virtual void mover() = 0;
@@ -87,7 +87,6 @@ public:
     Inimigo(float x = 0.f, float y = 0.f);
     virtual ~Inimigo();
 
-    void salvarDataBuffer();
 
     virtual void executar() = 0;
     virtual void danificar(Jogador* p) = 0;

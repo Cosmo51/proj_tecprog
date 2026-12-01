@@ -13,8 +13,3 @@ Personagem::Personagem(float x, float y) : Entidade(x, y), num_vidas(3)
 Personagem::~Personagem(){
 
 }
-
-//metodo nao implementado, salvar e carregar foram suficientes.
-void Personagem::salvarDataBuffer(){
-
-}

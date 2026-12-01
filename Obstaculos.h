@@ -20,7 +20,7 @@ namespace Obstaculos
         Obstaculo(float x = 0.f, float y = 0.f);
         ~Obstaculo();
 
-        void salvarDataBuffer();
+
         virtual void executar() = 0;
         virtual void salvar() = 0;
         virtual bool carregar(std::ifstream& arquivo) = 0;
@@ -56,7 +56,7 @@ namespace Obstaculos
     Ratoeira(float x = 190.f, float y = 380.f);
     ~Ratoeira();
 
-    void salvarDataBuffer();
+
     void executar();
     void obstaculizar(Jogador* p);
 

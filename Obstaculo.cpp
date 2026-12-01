@@ -11,8 +11,4 @@ Obstaculo::~Obstaculo(){
 
 }
 
-void Obstaculo::salvarDataBuffer(){
-
-}
-
 
